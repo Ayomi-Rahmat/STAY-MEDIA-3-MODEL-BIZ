@@ -1,10 +1,11 @@
 import { FaCalendarDays } from "react-icons/fa6";
 import SectionHeading from "../../../components/SectionHeading";
-import { HOURS } from "../data/content";
+import useContent from "../../../hooks/useContent";
 
 const GLASS = "rounded-2xl border border-white/15 bg-white/10 p-6 backdrop-blur-sm";
 
 export default function OpeningHours() {
+  const hours = useContent("openingHours");
   return (
     <section
       id="hours"
@@ -31,7 +32,7 @@ export default function OpeningHours() {
           <div className={GLASS}>
             <h3 className="sr-only">Opening times</h3>
             <ul className="divide-y divide-white/10">
-              {HOURS.map(({ days, time }) => (
+              {hours.map(({ days, time }) => (
                 <li
                   key={days}
                   className="flex flex-col gap-1.5 py-4 first:pt-0 last:pb-0 min-[480px]:flex-row min-[480px]:items-center min-[480px]:justify-between min-[480px]:gap-4"

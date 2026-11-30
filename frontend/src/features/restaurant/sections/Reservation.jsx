@@ -10,6 +10,7 @@ import Alert from "../../../components/Alert";
 import useFormState from "../../../hooks/useFormState";
 import { useAuth } from "../../../context/AuthContext";
 import { restaurantApi } from "../../../services/api";
+import RequireLogin from "../../../components/RequireLogin";
 import { trackEvent } from "../../../utils/analytics";
 import { GUEST_OPTIONS, SEATING_OPTIONS, TIME_SLOTS } from "../data/content";
 import { SITE } from "../../../data/site";
@@ -156,6 +157,7 @@ export default function Reservation() {
             </div>
           </aside>
 
+          <RequireLogin action="reserve a table">
           <div className="rounded-3xl bg-white p-6 shadow-xl shadow-black/5 sm:p-8">
             {confirmation ? (
               <div className="py-8 text-center" role="status">
@@ -278,6 +280,7 @@ export default function Reservation() {
               </form>
             )}
           </div>
+          </RequireLogin>
         </div>
       </div>
     </section>

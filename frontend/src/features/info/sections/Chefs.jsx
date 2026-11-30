@@ -1,9 +1,10 @@
 import Photo from "../../../components/Photo";
 import SectionHeading from "../../../components/SectionHeading";
-import { CHEFS } from "../../../data/content";
+import useContent from "../../../hooks/useContent";
 import { FALLBACK_PERSON } from "../../../data/images";
 
 export default function Chefs() {
+  const chefs = useContent("team");
   return (
     <section id="chefs" className="scroll-mt-22 bg-white py-20">
       <div className="container-x">
@@ -17,7 +18,7 @@ export default function Chefs() {
         />
 
         <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {CHEFS.map((chef) => (
+          {chefs.map((chef) => (
             <li
               key={chef.name}
               className="group overflow-hidden rounded-3xl bg-white shadow-lg shadow-black/5 ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-xl"

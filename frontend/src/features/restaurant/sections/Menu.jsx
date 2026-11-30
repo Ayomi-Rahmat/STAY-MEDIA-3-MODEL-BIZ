@@ -60,9 +60,11 @@ function MenuCard({ item, categoryLabel, onOpen }) {
                 <span className="text-xs text-gray-300 line-through">{formatPrice(item.oldPrice)}</span>
               )}
             </p>
-            <p className="mt-0.5 flex items-center gap-1 text-xs text-gray-400">
-              <FaStar aria-hidden="true" className="text-accent" /> ({item.reviews})
-            </p>
+            {item.reviews > 0 && (
+              <p className="mt-0.5 flex items-center gap-1 text-xs text-gray-400">
+                <FaStar aria-hidden="true" className="text-accent" /> ({item.reviews})
+              </p>
+            )}
           </div>
           <button
             type="button"

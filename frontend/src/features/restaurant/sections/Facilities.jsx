@@ -3,7 +3,7 @@ import {
   FaPersonWalkingWithCane, FaSnowflake, FaTree, FaUsersLine, FaWifi, FaDoorClosed,
 } from "react-icons/fa6";
 import SectionHeading from "../../../components/SectionHeading";
-import { FACILITIES, SERVICES } from "../data/content";
+import useContent from "../../../hooks/useContent";
 
 // The data (src/data/content.js) names an icon with a short word; this table turns the word into the real icon.
 const ICONS = {
@@ -49,6 +49,8 @@ function Group({ title, items, id }) {
 
 // PRD 4.2: "Restaurant facilities" and "Available services".
 export default function Facilities() {
+  const facilities = useContent("restaurantFacilities");
+  const services = useContent("restaurantServices");
   return (
     <section id="facilities" className="scroll-mt-22 bg-cream py-20">
       <div className="container-x">
@@ -62,8 +64,8 @@ export default function Facilities() {
           subtitle="Everything we provide to make your visit relaxed and memorable."
         />
         <div className="mt-12 grid gap-12 lg:grid-cols-2">
-          <Group id="facilities-title" title="Our Facilities" items={FACILITIES} />
-          <Group id="services-title" title="Our Services" items={SERVICES} />
+          <Group id="facilities-title" title="Our Facilities" items={facilities} />
+          <Group id="services-title" title="Our Services" items={services} />
         </div>
       </div>
     </section>

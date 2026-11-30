@@ -7,6 +7,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import AnalyticsTracker from "./components/AnalyticsTracker";
 import CookieBanner from "./components/CookieBanner";
 import Seo from "./components/Seo";
+import { IS_MOCK } from "./services/api";
 import NotFound from "./features/info/NotFoundPage";
 
 // Code splitting: each page below is downloaded only when someone opens it, so the first visit loads faster.
@@ -22,6 +23,23 @@ const BlogPost = lazy(() => import("./features/info/BlogPostPage"));
 const AboutPage = lazy(() => import("./features/info/AboutPage"));
 const ContactPage = lazy(() => import("./features/info/ContactPage"));
 const GalleryPage = lazy(() => import("./features/info/GalleryPage"));
+const AccountLayout = lazy(() => import("./features/account/AccountLayout"));
+const BookingsPage = lazy(() => import("./features/account/BookingsPage"));
+const BookingDetailPage = lazy(() => import("./features/account/BookingDetailPage"));
+const AdminLayout = lazy(() => import("./features/admin/AdminLayout"));
+const AdminDashboard = lazy(() => import("./features/admin/DashboardPage"));
+const AdminBookings = lazy(() => import("./features/admin/BookingsAdminPage"));
+const AdminPayments = lazy(() => import("./features/admin/PaymentsAdminPage"));
+const AdminCustomers = lazy(() => import("./features/admin/CustomersAdminPage"));
+const AdminReports = lazy(() => import("./features/admin/ReportsPage"));
+const AdminContent = lazy(() => import("./features/admin/ContentPage"));
+const AdminSite = lazy(() => import("./features/admin/SiteInfoPage"));
+const OverviewPage = lazy(() => import("./features/account/OverviewPage"));
+const PaymentsPage = lazy(() => import("./features/account/PaymentsPage"));
+const NotificationsPage = lazy(() => import("./features/account/NotificationsPage"));
+const ProfilePage = lazy(() => import("./features/account/ProfilePage"));
+const PaymentCallbackPage = lazy(() => import("./features/account/PaymentCallbackPage"));
+const EmailPreviewPage = lazy(() => import("./features/emails/EmailPreviewPage"));
 const Login = lazy(() => import("./features/auth/LoginPage"));
 const Register = lazy(() => import("./features/auth/RegisterPage"));
 const ForgotPassword = lazy(() => import("./features/auth/ForgotPasswordPage"));
@@ -45,9 +63,18 @@ function AuthSeo() {
 
 // Pages only for visitors who are NOT logged in (login, register...).
 // A logged-in customer who opens /login is sent to the homepage instead.
+// Pages only for LOGGED-IN customers (the portal, the payment return page). Others are sent to log in, then back here.
+function RequireAuth({ children }) {
+  const { isAuthenticated } = useAuth();
+  const location = useLocation();
+  return isAuthenticated ? children : <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+}
+
 function GuestRoute({ children }) {
   const { isAuthenticated } = useAuth();
-  return isAuthenticated ? <Navigate to="/" replace /> : children;
+  const location = useLocation();
+  // If they came from a booking form, send them back there after logging in.
+  return isAuthenticated ? <Navigate to={location.state?.from ?? "/"} replace /> : children;
 }
 
 export default function App() {
@@ -67,6 +94,25 @@ export default function App() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/gallery" element={<GalleryPage />} />
+          <Route path="/account" element={<RequireAuth><AccountLayout /></RequireAuth>}>
+            <Route index element={<OverviewPage />} />
+            <Route path="bookings" element={<BookingsPage />} />
+            <Route path="bookings/:reference" element={<BookingDetailPage />} />
+            <Route path="payments" element={<PaymentsPage />} />
+            <Route path="notifications" element={<NotificationsPage />} />
+            <Route path="profile" element={<ProfilePage />} />
+          </Route>
+          <Route path="/admin" element={<AdminLayout />}>
+            <Route index element={<AdminDashboard />} />
+            <Route path="bookings" element={<AdminBookings />} />
+            <Route path="payments" element={<AdminPayments />} />
+            <Route path="customers" element={<AdminCustomers />} />
+            <Route path="reports" element={<AdminReports />} />
+            <Route path="site" element={<AdminSite />} />
+            <Route path="content/:section" element={<AdminContent />} />
+          </Route>
+          <Route path="/payment/callback" element={<RequireAuth><PaymentCallbackPage /></RequireAuth>} />
+          {IS_MOCK && <Route path="/dev/emails" element={<EmailPreviewPage />} />}
             <Route path="/blog" element={<BlogList />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
             <Route path="/faq" element={<Faq />} />

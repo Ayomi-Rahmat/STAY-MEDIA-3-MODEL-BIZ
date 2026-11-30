@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { FiCalendar, FiBell, FiMail, FiPhone, FiLayers, FiUser } from "react-icons/fi";
 import AuthSplitLayout from "../../layouts/AuthSplitLayout";
 import Input from "../../components/Input";
@@ -60,6 +60,7 @@ function validate({ name, email, phone, password, agree }) {
 
 export default function Register() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { login } = useAuth();
 
   const [form, setForm] = useState({ name: "", email: "", phone: "", password: "", agree: false });
@@ -90,7 +91,7 @@ export default function Register() {
         password: form.password,
       });
       login(data); // registering also logs the customer in
-      navigate("/", { replace: true });
+      navigate(location.state?.from ?? "/", { replace: true });
     } catch (error) {
       setServerError(error.message ?? "Something went wrong. Please try again.");
       setErrors((current) => ({ ...current, ...(error.fieldErrors ?? {}) }));
@@ -104,7 +105,7 @@ export default function Register() {
       <h1 className="font-heading text-3xl font-bold">Create Your Account</h1>
       <p className="mt-1.5 text-sm text-gray-500">
         Already a member?{" "}
-        <Link to="/login" className="font-semibold text-brand hover:underline">
+        <Link to="/login" state={location.state} className="font-semibold text-brand hover:underline">
           Login
         </Link>
       </p>
