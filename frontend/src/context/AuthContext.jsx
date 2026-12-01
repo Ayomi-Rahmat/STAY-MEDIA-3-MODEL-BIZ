@@ -48,9 +48,22 @@ export function AuthProvider({ children }) {
     setUser(null);
   }, []);
 
+  // Called after the customer edits their profile, so the navbar and booking forms show the new name.
+  const updateUser = useCallback((changes) => {
+    setUser((current) => {
+      const next = { ...current, ...changes };
+      try {
+        localStorage.setItem(USER_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
   const value = useMemo(
-    () => ({ user, isAuthenticated: Boolean(user), login, logout }),
-    [user, login, logout],
+    () => ({ user, isAuthenticated: Boolean(user), login, logout, updateUser }),
+    [user, login, logout, updateUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

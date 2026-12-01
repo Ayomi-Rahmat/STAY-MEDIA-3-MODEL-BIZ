@@ -17,10 +17,18 @@ export default function BrandHero() {
       <div className="container-x py-20 text-center lg:py-28">
         <p className="font-script text-2xl text-accent">Welcome to {SITE.name}</p>
         <h1 className="mx-auto mt-3 max-w-3xl font-heading text-4xl font-bold leading-tight sm:text-5xl lg:text-6xl">
-          Dine. Stay. <span className="text-accent">Celebrate.</span>
+          {SITE.homeHeading ? (
+            <>
+              {SITE.homeHeading.split(" ").slice(0, -1).join(" ")} <span className="text-accent">{SITE.homeHeading.split(" ").slice(-1)}</span>
+            </>
+          ) : (
+            <>
+              Dine. Stay. <span className="text-accent">Celebrate.</span>
+            </>
+          )}
         </h1>
         <p className="mx-auto mt-5 max-w-xl text-base text-white/75 sm:text-lg">
-          A restaurant, a hotel and a club in one place. Choose where you&apos;re headed and book online in minutes.
+          {SITE.homeText ?? "A restaurant, a hotel and a club in one place. Choose where you're headed and book online in minutes."}
         </p>
         <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <a

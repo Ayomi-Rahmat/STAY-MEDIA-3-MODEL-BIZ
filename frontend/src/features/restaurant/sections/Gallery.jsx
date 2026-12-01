@@ -1,10 +1,11 @@
 import { Link } from "react-router-dom";
 import Photo from "../../../components/Photo";
 import SectionHeading from "../../../components/SectionHeading";
-import { GALLERY } from "../data/content";
+import useContent from "../../../hooks/useContent";
 
 // Photo grid. The first photo is big (two rows tall); the other four fill the remaining cells.
 export default function Gallery() {
+  const photos = useContent("gallery").filter((photo) => photo.unit === "restaurant").slice(0, 5);
   return (
     <section id="gallery" className="scroll-mt-22 bg-sand py-20">
       <div className="container-x">
@@ -18,7 +19,7 @@ export default function Gallery() {
         />
 
         <ul className="mt-12 grid auto-rows-[160px] grid-cols-2 gap-4 sm:auto-rows-[200px] md:grid-cols-3 md:auto-rows-[215px]">
-          {GALLERY.map((photo, index) => (
+          {photos.map((photo, index) => (
             <li
               key={photo.alt}
               className={`group overflow-hidden rounded-2xl ${

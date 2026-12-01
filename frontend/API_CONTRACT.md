@@ -93,15 +93,6 @@ Success `200`: `{ "success": true, "message": "Logged out.", "data": {} }`
 
 ---
 
-## Open questions for the backend developer
-
-1. Token style: a JWT, or a random string stored in the database? (Either works with this contract.)
-   If you prefer PHP **sessions/cookies**, tell us - the frontend change is small.
-2. Can you email the 4-digit code from the first version, or should we plan for a delay?
-3. Final route names, if you want anything other than `/api/auth/...`.
-
----
-
 # Restaurant homepage endpoints
 
 Same conventions as above (`{success,message,data}` / `{success:false,message,errors}`). These need no login
@@ -208,3 +199,135 @@ Success `201`: `{ "success": true, "message": "Booking received.", "data": { "re
 - Check availability again on the server when saving (two people may book the last room). If it is gone, return `409` with a message.
 - Store `status` = `pending`. The hotel confirms it later (customer portal and admin dashboard will show the status).
 - The site shows "Pending confirmation" and promises a confirmation email, so please send one.
+
+# Club endpoints
+
+## 13. Events - `GET /api/club/events`
+
+Upcoming events only (date today or later), soonest first. Success `200`:
+```json
+{ "success": true, "data": { "events": [
+  { "id": "afro-friday", "title": "Afrobeats Friday", "type": "DJ Night", "date": "2026-12-04", "time": "10:00 PM",
+    "lineup": "DJ Spinall & guests", "entryFee": 5000, "description": "...", "image": "https://.../afro.jpg" }
+] } }
+```
+- `type` is one of `DJ Night`, `Live Music`, `Special` (the filter chips on the site; tell us if you add more).
+- `entryFee` is naira, `0` means free entry. `image` may be `null` (placeholder shown).
+
+## 14. Reserve a table - `POST /api/bookings` with `businessUnit: "club"`
+
+Request:
+```json
+{ "businessUnit": "club", "eventId": "afro-friday", "date": "2026-12-04", "tableType": "vip", "guests": "4",
+  "name": "Ada Obi", "phone": "+2348030000000", "email": "ada@example.com", "requests": "Birthday" }
+```
+- `tableType` is `entry`, `standard`, `vip` or `booth`. Table limits (max guests) and minimum spend are in `src/features/club/data/club.js`
+  (`TABLE_TYPES`); please enforce the same limits (`422` with `errors.guests`).
+Success `201`: `{ "success": true, "message": "Booking received.", "data": { "reference": "CLB-1042" } }`
+- Store `status` = `pending`; return `409` if the tables for that night are full; send a confirmation email when the club confirms.
+
+# Booking rules and payments
+
+## 15. Only logged-in customers can book (client decision)
+
+`POST /api/bookings` (sections 7, 12, 14) must require the customer's token. No token / expired token -> `401`.
+The site already hides every booking form from logged-out visitors, but the server must enforce it too.
+
+## 16. Payment options: deposit or full amount (client decision)
+
+Every booking that costs money sends `paymentOption`: `"deposit"` or `"full"`.
+- Hotel: total = `pricePerNight x nights`.
+- Club: total = the table's minimum spend, or (entry fee x guests) for "entry only". Free-entry nights with no table cost nothing (no payment step).
+- Restaurant: table reservations are free (no payment).
+- Deposit = `depositPercent` of the total (currently **30%**, a setting in `src/data/site.js`, rounded to the nearest N100); full = 100%.
+  The server must recalculate the amount itself and never trust an amount sent by the browser.
+
+Success `201` for a booking that needs payment:
+```json
+{ "success": true, "data": { "reference": "HTL-1042", "amountDue": 39000, "balance": 91000,
+  "paymentUrl": "https://checkout.paystack.com/xxxx" } }
+```
+The site redirects the customer to `paymentUrl` (Paystack or Flutterwave). When the gateway confirms the payment (webhook),
+set the booking `paymentStatus` to `deposit_paid` or `paid` and send the confirmation email.
+After paying, the gateway sends the customer back to `/payment/callback?reference=HTL-1042` - **this return page is not built yet**
+(frontend task once the gateway is chosen). In mock mode the site shows its own test payment screen instead.
+Suggested booking fields: `status` (`pending|confirmed|cancelled`), `paymentStatus` (`unpaid|deposit_paid|paid|refunded`), `amountPaid`, `balanceDue`.
+
+# Customer portal, payment return page and emails
+
+All endpoints below need the customer's token (`401` without it). A customer only ever sees their OWN bookings.
+
+## 17. My bookings - `GET /api/bookings/mine`
+```json
+{ "success": true, "data": { "bookings": [ {
+  "reference": "HTL-2041", "unit": "hotel", "title": "Deluxe Room",
+  "startDate": "2026-12-14", "endDate": "2026-12-16", "time": null, "guests": 2,
+  "total": 130000, "amountPaid": 39000,
+  "status": "confirmed", "paymentStatus": "deposit_paid",
+  "details": [["Nights", "2"], ["Bed", "1 King bed"]], "requests": "Late arrival",
+  "customer": { "name": "Ada Obi", "email": "ada@example.com", "phone": "+2348030000000" }, "createdAt": "2026-11-27T10:00:00" } ] } }
+```
+- `unit`: `restaurant | hotel | club`. `endDate` only for hotel stays (else `null`). `time` for restaurant/club (else `null`).
+- `status`: `pending | confirmed | completed | cancelled`. `paymentStatus`: `not_required | unpaid | deposit_paid | paid | refund_pending | refunded`.
+- `title`: room name / event name / "Table for 4". `details`: list of `[label, value]` pairs shown as extra rows (room bed, table type, seating...).
+- All money is whole naira. The site works out "completed" for past dates itself; you may also send `completed`.
+
+## 18. One booking - `GET /api/bookings/{reference}`
+Same object as above. `404` if it does not exist or belongs to someone else.
+
+## 19. Cancel - `POST /api/bookings/{reference}/cancel`
+Allowed only while status is `pending`/`confirmed` AND the start is at least `cancelHoursBefore` (48, a placeholder in `src/data/site.js`) away; else `409` with a message.
+Returns the updated booking. If money was paid, set `paymentStatus` = `refund_pending` (refund policy still to be decided by the client). Send the "booking_cancelled" email.
+
+## 20. Pay the remaining balance - `POST /api/bookings/{reference}/pay-balance`
+Returns `{ "paymentUrl": "https://checkout.paystack.com/..." }`. The site redirects the customer there.
+
+## 21. Payment return page - `GET /api/payments/verify?reference=HTL-2041`
+The gateway sends the customer to `https://yoursite/payment/callback?reference=HTL-2041` (set this as the gateway's callback/redirect URL).
+That page calls this endpoint; the SERVER must ask the gateway whether the payment really succeeded (never trust the URL).
+Returns `{ "booking": { ...same object as section 18... }, "paid": true }`. `paid` is false when no successful payment exists yet. `404` for an unknown reference.
+
+## 22. Profile - `POST /api/account/profile` and `POST /api/account/change-password`
+- Profile: `{ "name": "...", "phone": "..." }` -> `{ "user": { id, name, email, phone } }`.
+- Password: `{ "currentPassword": "...", "newPassword": "..." }`. Wrong current password -> `422` with `errors.currentPassword`. New password rule: 8+ characters, at least one letter and one number.
+
+## 23. E-mails the backend must send
+The wording and design of all 7 emails are in the `emails/` folder (HTML files + README listing when each is sent):
+welcome, otp (password reset code), booking_received, payment_received (the receipt), booking_confirmed, booking_cancelled, reminder (24h before, scheduled job).
+Edit wording in `src/features/emails/templates.js` and run `npm run export:emails` to regenerate. Replace the sample values (Ada Obi, HTL-2041...) with real data and HTML-escape them.
+
+## 24. Public content (what the admin edits) - `GET /api/content/{name}`
+Returns `{ "items": [ ... ] }`. Public, no login. The site reads these on page load. `{name}` is one of:
+`menuCategories, menuItems, rooms, roomBlocks*, events, clubTables, clubFacilities, clubRules, hotelFacilities, hotelRules, restaurantFacilities, restaurantServices, openingHours, gallery, posts, reviews, faqs, timeline, team, pages, siteInfo` (*roomBlocks is admin-only).
+Record shapes = the objects in `src/services/seeds.js` (the starting sample data is the contract). Notes:
+- Only return what should be public: skip `hidden: true` rooms/dishes, `published: false` posts/reviews, `active: false` events.
+- `GET /api/menu`, `/api/hotel/rooms`, `/api/club/events` (sections 8-12) stay as they are; they must reflect the same data. `/api/menu` computes each category `count` from its dishes.
+- `/api/hotel/availability` must treat a room as sold out when (a) a `roomBlocks` row overlaps the dates (end date inclusive) or (b) the number of non-cancelled bookings of that room overlapping the dates is >= `roomsTotal`.
+- `siteInfo` (one record): name, tagline, phone, email, whatsapp, address, fullAddress, hours, promo, description, homeHeading, homeText, depositPercent, cancelHoursBefore. The server must use `depositPercent` and `cancelHoursBefore` itself when pricing and cancelling.
+- Blog `body` and legal-page `text` are plain text (blank line = new paragraph; `## Heading` starts a legal section).
+
+## 25. Customer portal extras
+- `GET /api/notifications` -> `{ "notifications": [{ id, type: "booking"|"payment", title, text, link, read, createdAt }], "unread": 2 }` (only the logged-in customer's). `POST /api/notifications/{id}/read`, `POST /api/notifications/read-all`.
+- `GET /api/payments/mine` -> `{ "payments": [{ id, reference, bookingRef, unit, amount, status: "success"|"failed"|"pending", method, createdAt }] }`.
+- Create a notification when: a booking is received, a payment succeeds, the admin changes a booking's status, a booking is cancelled.
+- `GET /api/bookings/mine` must return ONLY the logged-in customer's bookings.
+
+## 26. Admin API - every route requires a logged-in user whose `role` is `admin` (else `403`)
+Hiding the pages in the browser is NOT security. Check the role on the server for every request.
+| Route | What it does |
+|---|---|
+| `GET /api/admin/overview` | `{ totals:{bookings,pending,revenue,revenueThisMonth,customers,outstanding,todayArrivals}, byUnit:[{unit,bookings,revenue}], byStatus:[{status,count}], daily:[{date,bookings,revenue}] (last 14 days), recent:[booking x6] }` |
+| `GET /api/admin/bookings?unit=&status=&payment=&q=&from=&to=` | `{ bookings: [...] }` all customers' bookings, newest first (`from`/`to` filter the booking-created date) |
+| `GET /api/admin/bookings/{ref}` | `{ booking, payments:[...] }` |
+| `PUT /api/admin/bookings/{ref}` | body any of `{ status, paymentStatus, adminNote }`. Changing status notifies the customer (notification + e-mail: booking_confirmed / booking_cancelled) |
+| `POST /api/admin/bookings/{ref}/payments` | `{ amount, method: "cash"\|"bank transfer"\|"pos" }` desk payment. `422` if amount <= 0 or > balance. Updates amountPaid / paymentStatus, confirms a pending booking |
+| `POST /api/admin/bookings/{ref}/refund` | marks `paymentStatus: "refunded"` |
+| `GET /api/admin/payments?status=&unit=&q=&from=&to=` | `{ payments: [...] }` incl. failed attempts |
+| `GET /api/admin/customers?q=` | `{ customers: [{ id,name,email,phone,active,createdAt,bookingCount,totalSpent }] }` |
+| `GET /api/admin/customers/{id}` / `PUT` | `{ customer, bookings }` / body `{ name, phone, active }`. `active:false` must block login (`403`) |
+| `GET /api/admin/content/{name}` | `{ items }` incl. hidden ones |
+| `POST /api/admin/content/{name}` / `PUT .../{id}` / `DELETE .../{id}` | create / update / delete a record. Return `{ item }` |
+| `POST /api/admin/uploads` | multipart field `file` (JPG/PNG/WebP, max 8 MB, validate the real file type) -> `{ url }`. Store files outside the code folder |
+| `GET /api/admin/reports/{bookings\|payments\|customers\|activity}?from=&to=` | `{ summary:[[label,value]], columns:[...], rows:[[...]] }` |
+
+Login for the test admin in mock mode: `admin@test.com` + any password. In real mode the user object from login must include `role: "admin"` and admin accounts must be created by hand in the database (never by public registration).

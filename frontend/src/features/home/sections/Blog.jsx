@@ -2,9 +2,11 @@ import { Link } from "react-router-dom";
 import { FaArrowRight, FaComment, FaUser } from "react-icons/fa6";
 import Photo from "../../../components/Photo";
 import SectionHeading from "../../../components/SectionHeading";
-import { BLOG_POSTS } from "../../../data/content";
+import useContent from "../../../hooks/useContent";
+import { dayMonth } from "../../../utils/content";
 
 export default function Blog() {
+  const posts = useContent("posts").filter((post) => post.published !== false).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
   return (
     <section id="blog" className="scroll-mt-22 bg-sand pb-20 pt-4">
       <div className="container-x">
@@ -18,7 +20,9 @@ export default function Blog() {
         />
 
         <ul className="mt-12 grid gap-7 md:grid-cols-2 lg:grid-cols-3">
-          {BLOG_POSTS.map((post) => (
+          {posts.map((post) => {
+          const { day, month } = dayMonth(post.date);
+          return (
             <li key={post.slug}>
               <article className="group overflow-hidden rounded-3xl bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-xl">
                 <div className="relative h-48 overflow-hidden">
@@ -28,8 +32,8 @@ export default function Blog() {
                     className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   />
                   <p className="absolute left-4 top-4 rounded-lg bg-brand px-3 py-2 text-center text-white shadow-lg">
-                    <span className="block text-lg font-bold leading-none">{post.day}</span>
-                    <span className="mt-1 block text-[10px] font-semibold uppercase">{post.month}</span>
+                    <span className="block text-lg font-bold leading-none">{day}</span>
+                    <span className="mt-1 block text-[10px] font-semibold uppercase">{month}</span>
                   </p>
                 </div>
                 <div className="p-6">
@@ -40,7 +44,7 @@ export default function Blog() {
                       <FaUser aria-hidden="true" className="text-brand" /> {post.author}
                     </span>
                     <span className="flex items-center gap-1.5">
-                      <FaComment aria-hidden="true" className="text-brand" /> {post.comments} Comments
+                      <FaComment aria-hidden="true" className="text-brand" /> {post.comments ?? 0} Comments
                     </span>
                   </p>
                   <Link
@@ -52,7 +56,8 @@ export default function Blog() {
                 </div>
               </article>
             </li>
-          ))}
+          );
+          })}
         </ul>
 
         <p className="mt-10 text-center">

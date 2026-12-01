@@ -103,11 +103,11 @@ export const TERMS = {
 export const FAQS = [
   {
     q: "How do I reserve a table?",
-    a: "Open the Restaurant page, scroll to the reservation form, choose your date, time and number of guests, and submit. You will receive a reference number once your request is received.",
+    a: "Log in (or create a free account), open the Restaurant page, scroll to the reservation form, choose your date, time and number of guests, and submit. You will get a reference number straight away.",
   },
   {
     q: "Do I need an account to book?",
-    a: "You can send enquiries without an account. Creating a free account lets you see and manage all your bookings, payments and notifications in one place, across the restaurant, hotel and club.",
+    a: "Yes. To book a table, a room or a club reservation you need to be logged in or registered. It is free, and it lets you see and manage all your bookings, payments and notifications in one place. You can still send us an enquiry without an account.",
   },
   {
     q: "Is it one account for the restaurant, hotel and club?",
@@ -115,19 +115,23 @@ export const FAQS = [
   },
   {
     q: "How will I know my booking is confirmed?",
-    a: "We will confirm your booking using the contact details you provide. Registered customers can also see the status of every booking in their account.",
+    a: "You will get an e-mail and a notification in your account. Paid bookings are confirmed as soon as your payment goes through; table requests are confirmed by our team. The status of every booking is always shown in your account.",
   },
   {
     q: "Can I change or cancel a booking?",
-    a: "Please contact us as early as possible using the contact form or phone number on this site, and we will help you change or cancel it.",
+    a: "You can cancel online from My Bookings up to 48 hours before the booking. After that, or if you need to change a booking, please contact us and we will help.",
   },
   {
     q: "What are your opening hours?",
-    a: "The restaurant's opening hours are shown on the Restaurant page. Hotel reception and club events have their own schedules, which will appear on their pages.",
+    a: "The restaurant's opening hours are shown on the Restaurant page. Club events have their own dates and times on the Club page, and hotel check-in details are on the Hotel page.",
   },
   {
     q: "Can I book a room or a club table online?",
-    a: "Hotel room booking and club reservations are coming soon. In the meantime, send us an enquiry from the Hotel or Club page and we will get back to you.",
+    a: "Yes. Choose your dates on the Hotel page or your event on the Club page, then pay a deposit to secure the booking or pay the full amount.",
+  },
+  {
+    q: "How does payment work?",
+    a: "When you book a room or a club table you can pay a deposit to secure it, or pay the full amount. If you pay a deposit, you can pay the balance later from your account. Restaurant table reservations are free.",
   },
   {
     q: "How do I contact you?",

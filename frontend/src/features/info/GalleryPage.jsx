@@ -4,7 +4,7 @@ import SiteLayout from "../../layouts/SiteLayout";
 import PageHeader from "../../components/PageHeader";
 import Photo from "../../components/Photo";
 import Seo from "../../components/Seo";
-import { GALLERY_ALL } from "../../data/content";
+import useContent from "../../hooks/useContent";
 
 const TABS = [
   { id: "all", label: "All" },
@@ -15,11 +15,12 @@ const TABS = [
 
 // Photos from all three businesses (PRD WEB-003, optional page). Filter by business; click a photo to enlarge it.
 export default function GalleryPage() {
+  const gallery = useContent("gallery");
   const [tab, setTab] = useState("all");
   const [selected, setSelected] = useState(null);
   const dialogRef = useRef(null);
 
-  const photos = GALLERY_ALL.filter((photo) => tab === "all" || photo.unit === tab);
+  const photos = gallery.filter((photo) => tab === "all" || photo.unit === tab);
 
   const open = (photo) => {
     setSelected(photo);

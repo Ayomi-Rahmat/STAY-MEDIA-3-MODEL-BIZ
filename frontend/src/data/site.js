@@ -20,6 +20,10 @@ export const SITE = {
   whatsapp: "2348031234567",
   promo: "Book a table, a room or a night out",
   // Currency CODE used to format every price (USD, NGN, GBP...). Change it here once.
+  // Share of the total paid up-front when a customer chooses "pay a deposit" (the rest is paid at check-in / on the night).
+  depositPercent: 30,
+  // Customers can cancel online until this many hours before the booking starts (PLACEHOLDER until the client confirms the policy).
+  cancelHoursBefore: 48,
   currency: "NGN",
   currencyLocale: "en-NG",
 };

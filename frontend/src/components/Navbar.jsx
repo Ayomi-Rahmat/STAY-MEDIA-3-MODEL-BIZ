@@ -64,7 +64,9 @@ export default function Navbar() {
           <div className="hidden items-center gap-4 lg:flex">
             {isAuthenticated ? (
               <>
-                <span className="text-sm text-gray-600">Hi, {firstName}</span>
+                <Link to={user?.role === "admin" ? "/admin" : "/account"} className="text-sm text-gray-600 transition hover:text-brand" title="My account and bookings">
+                  Hi, {firstName}
+                </Link>
                 <button type="button" onClick={logout} className="text-sm font-semibold text-brand hover:underline">
                   Log out
                 </button>
@@ -121,7 +123,9 @@ export default function Navbar() {
           <div className="mt-5 flex items-center gap-3">
             {isAuthenticated ? (
               <>
-                <span className="flex-1 text-sm text-gray-600">Hi, {firstName}</span>
+                <Link to={user?.role === "admin" ? "/admin" : "/account"} onClick={() => setMenuOpen(false)} className="flex-1 text-sm text-gray-600 hover:text-brand">
+                  Hi, {firstName} · My bookings
+                </Link>
                 <button
                   type="button"
                   onClick={() => {

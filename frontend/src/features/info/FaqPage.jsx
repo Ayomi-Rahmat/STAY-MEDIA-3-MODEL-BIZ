@@ -3,10 +3,11 @@ import { FaChevronDown } from "react-icons/fa6";
 import SiteLayout from "../../layouts/SiteLayout";
 import Seo from "../../components/Seo";
 import PageHeader from "../../components/PageHeader";
-import { FAQS } from "./data/pages";
+import useContent from "../../hooks/useContent";
 
 // Each question is a native <details> element: it opens and closes by itself (keyboard friendly, no state needed).
 export default function Faq() {
+  const faqs = useContent("faqs");
   return (
     <SiteLayout>
       <Seo title="FAQs" path="/faq" description="Answers to common questions about reservations, accounts, bookings and contacting us." />
@@ -14,8 +15,8 @@ export default function Faq() {
       <section className="bg-white py-16">
         <div className="container-x max-w-3xl">
           <ul className="space-y-3">
-            {FAQS.map(({ q, a }) => (
-              <li key={q}>
+            {faqs.map(({ id, question: q, answer: a }) => (
+              <li key={id}>
                 <details className="group rounded-2xl bg-sand p-5 open:bg-cream open:ring-1 open:ring-brand/20">
                   <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-semibold text-ink [&::-webkit-details-marker]:hidden">
                     {q}

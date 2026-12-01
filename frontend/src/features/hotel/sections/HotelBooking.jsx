@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { FaArrowLeft, FaCalendarCheck, FaCircleCheck } from "react-icons/fa6";
+import { useNavigate } from "react-router-dom";
+import { FaArrowLeft, FaCalendarCheck } from "react-icons/fa6";
 import SectionHeading from "../../../components/SectionHeading";
 import Input from "../../../components/Input";
 import Textarea from "../../../components/Textarea";
@@ -7,8 +8,11 @@ import Button from "../../../components/Button";
 import Alert from "../../../components/Alert";
 import useFormState from "../../../hooks/useFormState";
 import { useAuth } from "../../../context/AuthContext";
-import { hotelApi } from "../../../services/api";
-import { trackEvent } from "../../../utils/analytics";
+import { hotelApi, paymentsApi } from "../../../services/api";
+import RequireLogin from "../../../components/RequireLogin";
+import PaymentOptions from "../../../components/PaymentOptions";
+import MockCheckout from "../../../components/MockCheckout";
+import { splitPayment } from "../../../utils/payment";
 import { isEmail } from "../../../utils/validators";
 import { formatPrice, nightsBetween, prettyDate } from "../../../utils/format";
 
@@ -41,6 +45,7 @@ function Summary({ rows }) {
 //   room + stay come from the page (the room the guest picked and the dates they searched).
 export default function HotelBooking({ room, stay, onChangeRoom }) {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const { form, errors, setErrors, handleChange } = useFormState({
     name: user?.name ?? "",
     phone: user?.phone ?? "",
@@ -50,10 +55,12 @@ export default function HotelBooking({ room, stay, onChangeRoom }) {
   const [step, setStep] = useState("form");
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState("");
-  const [confirmation, setConfirmation] = useState(null);
+  const [payment, setPayment] = useState("deposit");
+  const [pending, setPending] = useState(null);
 
   const nights = nightsBetween(stay.checkIn, stay.checkOut);
   const total = room ? room.pricePerNight * nights : 0;
+  const split = splitPayment(total, payment);
 
   const stayRows = room
     ? [
@@ -93,14 +100,26 @@ export default function HotelBooking({ room, stay, onChangeRoom }) {
         phone: form.phone.trim(),
         email: form.email.trim(),
         requests: form.requests.trim(),
+        paymentOption: payment,
       });
-      trackEvent("booking_confirmed", { business_unit: "hotel" });
-      setConfirmation({ reference: data.reference, email: form.email.trim(), rows: [...stayRows, ...guestRows] });
+      // Real backend: send the customer to the payment page. Mock mode: show our test payment screen.
+      if (data.paymentUrl) {
+        window.location.assign(data.paymentUrl);
+        return;
+      }
+      setPending({ reference: data.reference });
+      setStep("pay");
     } catch (error) {
       setServerError(error.message ?? "Something went wrong. Please try again.");
     } finally {
       setLoading(false);
     }
+  };
+
+  const handlePaid = async () => {
+    await paymentsApi.pay({ reference: pending.reference, amount: split.pay });
+    // Same page the real payment gateway sends the customer back to.
+    navigate(`/payment/callback?reference=${pending.reference}`);
   };
 
   return (
@@ -112,24 +131,11 @@ export default function HotelBooking({ room, stay, onChangeRoom }) {
           subtitle="Tell us who is staying. We will confirm your booking by email."
         />
 
-        <div className="mx-auto mt-12 max-w-3xl rounded-3xl bg-white p-6 shadow-xl shadow-black/5 sm:p-8">
-          {confirmation ? (
-            <div className="py-6 text-center" role="status">
-              <FaCircleCheck aria-hidden="true" className="mx-auto text-5xl text-green-600" />
-              <h3 className="mt-5 font-heading text-2xl font-bold">Booking request received!</h3>
-              <p className="mt-2 text-sm text-gray-500">
-                Your reference: <b className="text-ink">{confirmation.reference}</b>
-              </p>
-              <p className="mt-3 inline-block rounded-full bg-amber-100 px-4 py-1 text-xs font-bold uppercase tracking-wider text-amber-800">
-                Status: Pending confirmation
-              </p>
-              <p className="mx-auto mt-3 max-w-sm text-sm text-gray-500">
-                We will confirm your room by email at <b className="text-ink">{confirmation.email}</b> shortly.
-              </p>
-              <div className="mx-auto mt-6 max-w-md">
-                <Summary rows={confirmation.rows} />
-              </div>
-            </div>
+        <div className="mt-12">
+        <RequireLogin action="book a room">
+        <div className="mx-auto max-w-3xl rounded-3xl bg-white p-6 shadow-xl shadow-black/5 sm:p-8">
+          {step === "pay" && room ? (
+            <MockCheckout amount={split.pay} reference={pending.reference} onPay={handlePaid} />
           ) : !room ? (
             <div className="py-8 text-center">
               <p className="text-gray-600">Choose your dates and a room above, then your booking form will appear here.</p>
@@ -150,13 +156,14 @@ export default function HotelBooking({ room, stay, onChangeRoom }) {
                   <p className="mt-1 text-sm text-gray-500">Please check your details before you confirm.</p>
                   <Alert type="error">{serverError}</Alert>
                   <div className="mt-5"><Summary rows={guestRows} /></div>
+                  <PaymentOptions total={total} value={payment} onChange={setPayment} laterLabel="at check-in" />
                   <div className="mt-6 flex flex-col gap-3 sm:flex-row">
                     <Button variant="outline" onClick={() => setStep("form")} disabled={loading} className="rounded-full">
                       <FaArrowLeft aria-hidden="true" /> Edit details
                     </Button>
                     <Button loading={loading} onClick={handleConfirm} className="rounded-full">
                       {!loading && <FaCalendarCheck aria-hidden="true" />}
-                      {loading ? "Sending..." : "Confirm Booking"}
+                      {loading ? "Sending..." : `Confirm & Pay ${formatPrice(split.pay)}`}
                     </Button>
                   </div>
                 </div>
@@ -175,6 +182,8 @@ export default function HotelBooking({ room, stay, onChangeRoom }) {
               )}
             </>
           )}
+        </div>
+        </RequireLogin>
         </div>
       </div>
     </section>

@@ -1,9 +1,10 @@
 import SectionHeading from "../../../components/SectionHeading";
-import { TIMELINE } from "../../../data/content";
+import useContent from "../../../hooks/useContent";
 
 // Vertical timeline. On desktop the entries alternate left/right of a centre line;
 // on phones everything sits to the right of a line on the left edge.
 export default function History() {
+  const timeline = useContent("timeline");
   return (
     <section id="history" className="scroll-mt-22 bg-cream py-20">
       <div className="container-x">
@@ -23,7 +24,7 @@ export default function History() {
             className="absolute bottom-0 left-3 top-2 w-0.5 bg-linear-to-b from-brand to-accent md:left-1/2 md:-translate-x-1/2"
           />
 
-          {TIMELINE.map((entry, index) => {
+          {timeline.map((entry, index) => {
             const onLeft = index % 2 === 0;
             return (
               <li key={entry.year} className="relative pb-12 pl-12 last:pb-0 md:grid md:grid-cols-2 md:pl-0">

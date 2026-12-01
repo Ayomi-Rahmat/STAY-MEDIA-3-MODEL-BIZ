@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { FaQuoteRight, FaStar } from "react-icons/fa6";
 import Photo from "../components/Photo";
 import SectionHeading from "../components/SectionHeading";
-import { REVIEWS } from "../data/content";
+import useContent from "../hooks/useContent";
 import { FALLBACK_PERSON } from "../data/images";
 
 // A horizontally scrolling row that "snaps" card by card.
@@ -13,14 +13,15 @@ export default function Reviews() {
   const trackRef = useRef(null);
   const [page, setPage] = useState(0);
   const [pages, setPages] = useState(1);
+  const reviews = useContent("reviews").filter((review) => review.published !== false);
 
   const measure = useCallback(() => {
     const track = trackRef.current;
     // clientWidth is 0 while the row is hidden or being resized; dividing by 0 gives Infinity and would crash the page.
     if (!track || track.clientWidth === 0) return;
-    setPages(Math.min(REVIEWS.length, Math.max(1, Math.round(track.scrollWidth / track.clientWidth))));
+    setPages(Math.min(reviews.length, Math.max(1, Math.round(track.scrollWidth / track.clientWidth))));
     setPage(Math.round(track.scrollLeft / track.clientWidth));
-  }, []);
+  }, [reviews.length]);
 
   useEffect(() => {
     measure();
@@ -51,9 +52,9 @@ export default function Reviews() {
           onScroll={measure}
           className="mt-12 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
-          {REVIEWS.map((review) => (
+          {reviews.map((review) => (
             <li
-              key={review.name}
+              key={review.id ?? review.name}
               className="relative flex shrink-0 basis-full snap-start flex-col rounded-3xl bg-cream p-7 md:basis-[calc((100%_-_1.5rem)/2)] lg:basis-[calc((100%_-_3rem)/3)]"
             >
               <FaQuoteRight aria-hidden="true" className="absolute right-6 top-6 text-3xl text-brand/15" />
