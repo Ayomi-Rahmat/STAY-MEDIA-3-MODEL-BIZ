@@ -1,5 +1,5 @@
 <?php
-require_once("../../bootstrap.php");
+require_once(__DIR__ . "/../../bootstrap.php");
 date_default_timezone_set("Africa/Lagos");
 header('Content-type:application/json');
 
