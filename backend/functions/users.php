@@ -261,6 +261,63 @@ function create_email_verification_token(
 
 /*
 |--------------------------------------------------------------------------
+| Find Email Verification Token
+|--------------------------------------------------------------------------
+*/
+
+function find_email_verification_token(
+  PDO $pdo,
+  string $token
+): ?array {
+
+  $token_hash = hash(
+    'sha256',
+    $token
+  );
+
+  $stmt = $pdo->prepare("
+        SELECT
+            id,
+            user_id,
+            expires_at
+        FROM email_verification_tokens
+        WHERE token_hash = ?
+        LIMIT 1
+    ");
+
+  $stmt->execute([
+    $token_hash
+  ]);
+
+  $verification = $stmt->fetch();
+
+  return $verification ?: null;
+}
+
+
+/*
+|--------------------------------------------------------------------------
+| Delete Email Verification Token
+|--------------------------------------------------------------------------
+*/
+
+function delete_email_verification_token(
+  PDO $pdo,
+  int $token_id
+): void {
+
+  $stmt = $pdo->prepare("
+        DELETE FROM email_verification_tokens
+        WHERE id = ?
+    ");
+
+  $stmt->execute([
+    $token_id
+  ]);
+}
+
+/*
+|--------------------------------------------------------------------------
 | Update Customer Profile
 |--------------------------------------------------------------------------
 */
