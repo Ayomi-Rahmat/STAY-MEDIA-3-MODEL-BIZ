@@ -188,6 +188,79 @@ function user_mark_email_verified(
 
 /*
 |--------------------------------------------------------------------------
+| Create Email Verification Token
+|--------------------------------------------------------------------------
+*/
+
+function create_email_verification_token(
+  PDO $pdo,
+  int $user_id
+): string {
+
+  /*
+   * Remove any existing verification tokens
+   * for this user.
+   */
+  $delete = $pdo->prepare("
+        DELETE FROM email_verification_tokens
+        WHERE user_id = ?
+    ");
+
+  $delete->execute([
+    $user_id
+  ]);
+
+  /*
+   * Generate a cryptographically secure token.
+   */
+  $token = bin2hex(
+    random_bytes(32)
+  );
+
+  /*
+   * Store only the hash in the database.
+   */
+  $token_hash = hash(
+    'sha256',
+    $token
+  );
+
+  /*
+   * Verification link will expire after 24 hours.
+   */
+  $expires_at = date(
+    'Y-m-d H:i:s',
+    time() + (24 * 60 * 60)
+  );
+
+  $stmt = $pdo->prepare("
+        INSERT INTO email_verification_tokens
+            (
+                user_id,
+                token_hash,
+                expires_at
+            )
+        VALUES
+            (?, ?, ?)
+    ");
+
+  $stmt->execute([
+    $user_id,
+    $token_hash,
+    $expires_at
+  ]);
+
+  /*
+   * Return the raw token.
+   *
+   * It is sent to the customer but never
+   * stored directly in the database.
+   */
+  return $token;
+}
+
+/*
+|--------------------------------------------------------------------------
 | Update Customer Profile
 |--------------------------------------------------------------------------
 */
