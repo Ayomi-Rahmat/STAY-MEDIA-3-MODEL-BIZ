@@ -11,3 +11,6 @@ dist
 .DS_Store
 Thumbs.db
 *.log
+
+app/vendor/
+app/config/conn.php

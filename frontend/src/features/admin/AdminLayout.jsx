@@ -16,8 +16,14 @@ const TOP = [
   { to: "/admin/customers", label: "Customers", icon: FaUsers },
 ];
 
+const UNIT_LINKS = {
+  Restaurant: { to: "/admin/restaurant-bookings", label: "Table reservations" },
+  Hotel: { to: "/admin/hotel-bookings", label: "Room bookings" },
+  Club: { to: "/admin/club-bookings", label: "Club reservations" },
+};
+
 function groups() {
-  const map = {};
+  const map = Object.fromEntries(Object.entries(UNIT_LINKS).map(([group, link]) => [group, [link]]));
   Object.entries(SECTIONS).forEach(([path, section]) => {
     (map[section.group] ??= []).push({ to: `/admin/content/${path}`, label: section.title });
   });

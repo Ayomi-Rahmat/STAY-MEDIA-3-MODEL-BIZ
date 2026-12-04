@@ -55,6 +55,7 @@ export const SECTIONS = {
       {
         collection: "menuItems",
         itemLabel: "dish",
+        detailPath: (row) => `/admin/menu/${row.id}`,
         searchKeys: ["name", "description"],
         filter: { key: "category", label: "Category", from: "menuCategories" },
         columns: [
@@ -154,6 +155,7 @@ export const SECTIONS = {
       {
         collection: "rooms",
         itemLabel: "room",
+        detailPath: (row) => `/admin/rooms/${row.id}`,
         columns: [["images", "Photo", "firstImage"], ["name", "Room"], ["pricePerNight", "Per night", (v) => formatPrice(v)], ["roomsTotal", "Rooms"], ["maxGuests", "Max guests"], ["hidden", "On website", (v) => (v ? "Hidden" : "Visible")]],
         fields: [
           { key: "name", label: "Room name", type: "text", required: true },
@@ -209,6 +211,7 @@ export const SECTIONS = {
       {
         collection: "events",
         itemLabel: "event",
+        detailPath: (row) => `/admin/events/${row.id}`,
         columns: [["title", "Event"], ["type", "Type"], ["date", "Date"], ["time", "Time"], ["entryFee", "Entry", (v) => (v ? formatPrice(v) : "Free")], ["active", "On website", (v) => (v === false ? "Hidden" : "Visible")]],
         fields: [
           { key: "title", label: "Event name", type: "text", required: true },
