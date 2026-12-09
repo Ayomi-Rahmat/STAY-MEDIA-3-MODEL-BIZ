@@ -1,10 +1,11 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import { FaPlus, FaPenToSquare, FaTrash } from "react-icons/fa6";
 import Alert from "../../components/Alert";
 import Button from "../../components/Button";
 import { adminApi } from "../../services/adminApi";
 import { Empty, Field, ImageField, Loading, Modal, Panel } from "./ui";
-import { inputClass, useLoad } from "./helpers";
+import { inputClass, useLoad, useLookups } from "./helpers";
 import { AMENITIES, slug } from "./resources";
 
 // ---- one input, chosen by the field's `type` ----
@@ -81,7 +82,7 @@ function ImagesEditor({ field, value = [], onChange }) {
   );
 }
 
-function Form({ manager, record, options, onSaved, onCancel }) {
+export function Form({ manager, record, options, onSaved, onCancel }) {
   const [values, setValues] = useState(() => ({ ...manager.defaults, ...record }));
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState("");
@@ -168,19 +169,13 @@ function Cell({ column, row, lookups }) {
 export default function ResourceManager({ manager }) {
   const { collection, columns, itemLabel = "item" } = manager;
   const list = useLoad(() => adminApi.list(collection), [collection]);
-  const lookupNames = useMemo(() => [...new Set([manager.filter?.from, ...manager.fields.map((f) => f.from), "rooms", "menuCategories"].filter(Boolean))], [manager]);
-  const lookupData = useLoad(() => Promise.all(lookupNames.map((n) => adminApi.list(n))).then((r) => Object.fromEntries(lookupNames.map((n, i) => [n, r[i].items]))), [lookupNames.join()]);
+  const { lookups, options } = useLookups(manager, ["rooms", "menuCategories"]);
   const [editing, setEditing] = useState(null); // null | "new" | record
   const [toDelete, setToDelete] = useState(null);
   const [q, setQ] = useState("");
   const [filter, setFilter] = useState("all");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-
-  const lookups = lookupData.data ?? {};
-  const options = Object.fromEntries(
-    manager.fields.filter((f) => f.from).map((f) => [f.key, (lookups[f.from] ?? []).map((i) => ({ value: i[f.valueKey ?? "id"], label: i[f.labelKey ?? "name"] }))]),
-  );
 
   const items = list.data?.items ?? [];
   const shown = items.filter((row) => {
@@ -235,7 +230,15 @@ export default function ResourceManager({ manager }) {
             <tbody>
               {shown.map((row) => (
                 <tr key={row.id} className="border-b border-gray-100 align-middle hover:bg-sand/60">
-                  {columns.map((column) => <td key={column[0]} className="max-w-xs px-3 py-2"><Cell column={column} row={row} lookups={lookups} /></td>)}
+                  {columns.map((column, ci) => (
+                    <td key={column[0]} className="max-w-xs px-3 py-2">
+                      {manager.detailPath && ci === columns.findIndex((c) => c[2] !== "image" && c[2] !== "firstImage") ? (
+                        <Link to={manager.detailPath(row)} className="font-semibold text-brand hover:underline"><Cell column={column} row={row} lookups={lookups} /></Link>
+                      ) : (
+                        <Cell column={column} row={row} lookups={lookups} />
+                      )}
+                    </td>
+                  ))}
                   <td className="whitespace-nowrap px-3 py-2 text-right">
                     <button type="button" onClick={() => { setNotice(""); setEditing(row); }} aria-label={`Edit ${row.name ?? row.title ?? row.question ?? row.label ?? row.days ?? row.alt ?? row.id}`} className="rounded-lg p-2 text-gray-500 hover:bg-gray-100 hover:text-brand"><FaPenToSquare aria-hidden="true" /></button>
                     {!manager.noDelete && <button type="button" onClick={() => setToDelete(row)} aria-label={`Delete ${row.name ?? row.title ?? row.question ?? row.label ?? row.days ?? row.alt ?? row.id}`} className="rounded-lg p-2 text-gray-500 hover:bg-red-50 hover:text-red-600"><FaTrash aria-hidden="true" /></button>}

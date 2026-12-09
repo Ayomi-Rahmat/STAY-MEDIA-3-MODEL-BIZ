@@ -1,6 +1,6 @@
-import { addDays, todayString } from "../utils/format";
-import { del, fail, get, IS_MOCK, post, put, wait } from "./api";
-import { addNotification, addPayment, readBookings, sendMockEmail, updateBooking } from "./mockBookings";
+import { addDays, nightsBetween, todayString } from "../utils/format";
+import { del, fail, get, hotelApi, IS_MOCK, post, put, wait } from "./api";
+import { addBooking, addNotification, addPayment, newReference, readBookings, sendMockEmail, updateBooking, writeBookings } from "./mockBookings";
 import { nextId, readCollection, writeCollection } from "./mockDb";
 
 /*
@@ -25,6 +25,8 @@ function bookingFilter(rows, f = {}) {
     (b) =>
       (!f.unit || f.unit === "all" || b.unit === f.unit) &&
       (!f.status || f.status === "all" || b.status === f.status) &&
+      (!f.roomId || b.roomId === f.roomId) &&
+      (!f.eventId || String(b.eventId) === String(f.eventId)) &&
       (!f.payment || f.payment === "all" || b.paymentStatus === f.payment) &&
       inRange(b.createdAt, f.from, f.to) &&
       (!q || [b.reference, b.title, b.customer.name, b.customer.email, b.customer.phone].some((x) => String(x ?? "").toLowerCase().includes(q))),
@@ -107,6 +109,116 @@ const mockAdmin = {
     addPayment({ bookingRef: reference, unit: booking.unit, customerName: booking.customer.name, customerEmail: booking.customer.email, amount: value, status: "success", method });
     addNotification({ userId: booking.userId, type: "payment", title: "Payment received", text: `We recorded a payment of ₦${value.toLocaleString()} for ${reference}.`, link: `/account/bookings/${reference}` });
     return { booking: updated };
+  },
+
+  // Walk-in / phone booking created by staff on a customer's behalf.
+  async createBooking(p) {
+    await wait(500);
+    const errors = {};
+    if (!["restaurant", "hotel", "club"].includes(p.unit)) errors.unit = "Choose a business.";
+    if (p.customerId === undefined || p.customerId === "") {
+      if (!p.name?.trim()) errors.name = "Enter the customer's name.";
+      if (!/^\S+@\S+\.\S+$/.test(p.email ?? "")) errors.email = "Enter a valid email.";
+      if (!p.phone?.trim()) errors.phone = "Enter a phone number.";
+      if (!errors.email && readCollection("customers").some((c) => c.email.toLowerCase() === p.email.toLowerCase())) errors.email = "A customer with this email exists. Choose them from the list.";
+    }
+    const guests = Number(p.guests);
+    if (!(guests >= 1)) errors.guests = "Enter at least 1 guest.";
+    if (p.unit === "restaurant") {
+      if (!p.date) errors.date = "Choose a date.";
+      if (!p.time) errors.time = "Choose a time.";
+    }
+    if (p.unit === "hotel") {
+      if (!p.roomId) errors.roomId = "Choose a room.";
+      if (!p.checkIn) errors.checkIn = "Choose check-in.";
+      if (!p.checkOut) errors.checkOut = "Choose check-out.";
+      else if (p.checkIn && nightsBetween(p.checkIn, p.checkOut) < 1) errors.checkOut = "Must be after check-in.";
+    }
+    if (p.unit === "club") {
+      if (!p.eventId) errors.eventId = "Choose an event.";
+      if (!p.tableType) errors.tableType = "Choose a table option.";
+    }
+    if (Object.keys(errors).length) throw fail("Please fix the highlighted fields.", 422, errors);
+
+    let customer;
+    if (p.customerId !== undefined && p.customerId !== "") {
+      customer = readCollection("customers").find((c) => c.id === Number(p.customerId));
+      if (!customer) throw fail("Customer not found.", 404);
+    } else {
+      const list = readCollection("customers");
+      customer = { id: nextId(list), name: p.name.trim(), email: p.email.trim(), phone: p.phone.trim(), active: true, createdAt: new Date().toISOString() };
+      writeCollection("customers", [...list, customer]);
+    }
+
+    let record;
+    if (p.unit === "restaurant") {
+      record = { unit: "restaurant", title: `Table for ${guests}`, startDate: p.date, time: p.time, total: 0, details: p.seating ? [["Seating", p.seating]] : [] };
+    } else if (p.unit === "hotel") {
+      const room = readCollection("rooms").find((r) => r.id === p.roomId);
+      if (guests > room.maxGuests) throw fail(`${room.name} sleeps ${room.maxGuests} guests at most.`, 422, { guests: `Maximum ${room.maxGuests}.` });
+      const check = await hotelApi.checkAvailability({ checkIn: p.checkIn, checkOut: p.checkOut, guests });
+      const free = check.rooms.find((r) => r.id === room.id);
+      if (!free?.available) throw fail("That room is not available for those dates.", 409, { roomId: "Not available for these dates." });
+      const nights = nightsBetween(p.checkIn, p.checkOut);
+      record = { unit: "hotel", roomId: room.id, title: room.name, startDate: p.checkIn, endDate: p.checkOut, total: room.pricePerNight * nights, details: [["Nights", String(nights)], ["Bed", room.bed]] };
+    } else {
+      const event = readCollection("events").find((e) => String(e.id) === String(p.eventId));
+      const table = readCollection("clubTables").find((t) => t.id === p.tableType);
+      if (guests > table.maxGuests) throw fail(`${table.label} fits ${table.maxGuests} guests at most.`, 422, { guests: `Maximum ${table.maxGuests}.` });
+      record = { unit: "club", eventId: event.id, title: event.title, startDate: event.date, time: event.time, total: table.minSpend > 0 ? table.minSpend : event.entryFee * guests, details: [["Table", table.label]] };
+    }
+    const received = Number(p.amountReceived) || 0;
+    if (received < 0 || received > record.total) throw fail("Amount received can't be more than the total.", 422, { amountReceived: "More than the total." });
+    const prefix = { restaurant: "BKG", hotel: "HTL", club: "CLB" }[p.unit];
+    const booking = addBooking({
+      reference: newReference(prefix), endDate: null, time: null, requests: p.requests ?? "", adminNote: "Created by staff", userId: customer.id,
+      guests, amountPaid: received, status: p.status || "confirmed",
+      paymentStatus: record.total === 0 ? "not_required" : received >= record.total ? "paid" : received > 0 ? "deposit_paid" : "unpaid",
+      customer: { name: customer.name, email: customer.email, phone: customer.phone }, createdAt: new Date().toISOString(),
+      ...record,
+    });
+    if (received > 0) {
+      addPayment({ bookingRef: booking.reference, unit: booking.unit, customerName: customer.name, customerEmail: customer.email, amount: received, status: "success", method: p.method || "cash" });
+    }
+    sendMockEmail("booking_received", { booking }, customer.email);
+    addNotification({ userId: customer.id, type: "booking", title: "Booking created for you", text: `We booked ${booking.title} for you (${booking.reference}).`, link: `/account/bookings/${booking.reference}` });
+    return { booking };
+  },
+  // Only bookings with no money taken can be deleted. Otherwise cancel and refund, so the financial records stay correct.
+  async deleteBooking(reference) {
+    await wait(300);
+    const booking = readBookings().find((b) => b.reference === reference);
+    if (!booking) throw fail("Booking not found.", 404);
+    if (booking.amountPaid > 0 && booking.paymentStatus !== "refunded") throw fail("This booking has payments on it. Cancel it and refund instead of deleting.", 409);
+    writeBookings(readBookings().filter((b) => b.reference !== reference));
+    return {};
+  },
+
+  async createCustomer({ name, email, phone }) {
+    await wait(400);
+    const errors = {};
+    if (!name?.trim()) errors.name = "Enter a name.";
+    if (!/^\S+@\S+\.\S+$/.test(email ?? "")) errors.email = "Enter a valid email.";
+    else if (readCollection("customers").some((c) => c.email.toLowerCase() === email.trim().toLowerCase())) errors.email = "A customer with this email already exists.";
+    if (!phone?.trim()) errors.phone = "Enter a phone number.";
+    if (Object.keys(errors).length) throw fail("Please fix the highlighted fields.", 422, errors);
+    const list = readCollection("customers");
+    const customer = { id: nextId(list), name: name.trim(), email: email.trim(), phone: phone.trim(), active: true, createdAt: new Date().toISOString() };
+    writeCollection("customers", [...list, customer]);
+    return { customer };
+  },
+  async deleteCustomer(id) {
+    await wait(300);
+    if (readBookings().some((b) => b.userId === Number(id))) throw fail("This customer has bookings, so the record can't be deleted. Deactivate the account instead.", 409);
+    writeCollection("customers", readCollection("customers").filter((c) => c.id !== Number(id)));
+    return {};
+  },
+  async get(name, id) {
+    if (!MANAGED.includes(name)) throw fail("Unknown section.", 404);
+    await wait(150);
+    const item = readCollection(name).find((entry) => String(entry.id) === String(id));
+    if (!item) throw fail("Not found.", 404);
+    return { item };
   },
 
   async payments(filters = {}) {
@@ -253,6 +365,11 @@ const realAdmin = {
   recordPayment: (ref, body) => post(`${A}/bookings/${ref}/payments`, body),
   payments: (f) => get(`${A}/payments`, qs(f)),
   markRefunded: (ref) => post(`${A}/bookings/${ref}/refund`, {}),
+  createBooking: (body) => post(`${A}/bookings`, body),
+  deleteBooking: (ref) => del(`${A}/bookings/${ref}`),
+  createCustomer: (body) => post(`${A}/customers`, body),
+  deleteCustomer: (id) => del(`${A}/customers/${id}`),
+  get: (name, id) => get(`${A}/content/${name}/${id}`),
   customers: (f) => get(`${A}/customers`, qs(f)),
   customer: (id) => get(`${A}/customers/${id}`),
   updateCustomer: (id, patch) => put(`${A}/customers/${id}`, patch),

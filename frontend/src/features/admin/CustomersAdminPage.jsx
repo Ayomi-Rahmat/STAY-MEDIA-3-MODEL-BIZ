@@ -1,73 +1,56 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Alert from "../../components/Alert";
 import Button from "../../components/Button";
 import { adminApi } from "../../services/adminApi";
 import { formatPrice, prettyDate } from "../../utils/format";
 import { Empty, Field, Loading, Modal, Panel, Pill } from "./ui";
-import { PAY_TEXT, PAY_TONE, STATUS_TONE, UNIT_LABEL, inputClass, useLoad } from "./helpers";
+import { inputClass, useLoad } from "./helpers";
 
-function Profile({ id, onChanged, onClose }) {
-  const { data, loading, error, reload } = useLoad(() => adminApi.customer(id), [id]);
-  const [form, setForm] = useState(null);
-  const [msg, setMsg] = useState({ type: "", text: "" });
+function AddCustomer({ onClose, onCreated }) {
+  const [v, setV] = useState({ name: "", email: "", phone: "" });
+  const [errors, setErrors] = useState({});
+  const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
-  if (loading) return <Loading />;
-  if (error) return <Alert type="error">{error}</Alert>;
-  const { customer: c, bookings } = data;
-  const values = form ?? { name: c.name, phone: c.phone };
-  const save = async (patch, text) => {
+  const submit = async (e) => {
+    e.preventDefault();
     setBusy(true);
+    setErrors({});
+    setMessage("");
     try {
-      await adminApi.updateCustomer(c.id, patch);
-      setMsg({ type: "success", text });
-      setForm(null);
-      reload();
-      onChanged();
-    } catch (e) {
-      setMsg({ type: "error", text: e.message });
+      const { customer } = await adminApi.createCustomer(v);
+      onCreated(customer);
+    } catch (err) {
+      setErrors(err.fieldErrors ?? {});
+      setMessage(err.message ?? "Could not add the customer.");
     } finally {
       setBusy(false);
     }
   };
   return (
-    <div className="space-y-5 text-sm">
-      {msg.text && <Alert type={msg.type}>{msg.text}</Alert>}
-      <div className="flex items-center gap-2"><Pill tone={c.active ? "green" : "red"}>{c.active ? "Active" : "Deactivated"}</Pill><span className="text-gray-500">Joined {prettyDate(c.createdAt.slice(0, 10))} · {c.email}</span></div>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <Field label="Name"><input value={values.name} onChange={(e) => setForm({ ...values, name: e.target.value })} className={inputClass} /></Field>
-        <Field label="Phone"><input value={values.phone} onChange={(e) => setForm({ ...values, phone: e.target.value })} className={inputClass} /></Field>
-      </div>
-      <div className="flex flex-wrap gap-3">
-        <Button fullWidth={false} loading={busy} disabled={form === null} onClick={() => save(values, "Profile saved.")}>Save profile</Button>
-        <Button variant="outline" fullWidth={false} loading={busy} onClick={() => save({ active: !c.active }, c.active ? "Account deactivated. They can no longer log in." : "Account re-activated.")}>{c.active ? "Deactivate account" : "Re-activate account"}</Button>
-        <Button variant="outline" fullWidth={false} onClick={onClose}>Close</Button>
-      </div>
-      <div>
-        <h3 className="font-semibold">Booking history ({bookings.length})</h3>
-        {bookings.length === 0 ? <p className="mt-1 text-gray-500">No bookings yet.</p> : (
-          <ul className="mt-2 divide-y divide-gray-100">
-            {bookings.map((b) => (
-              <li key={b.reference} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
-                <span><Link to={`/admin/bookings?open=${b.reference}`} className="font-semibold text-brand hover:underline">{b.reference}</Link> · {b.title} <span className="text-gray-500">({UNIT_LABEL[b.unit]}, {prettyDate(b.startDate)})</span></span>
-                <span className="flex gap-2"><Pill tone={STATUS_TONE[b.status]}>{b.status}</Pill><Pill tone={PAY_TONE[b.paymentStatus]}>{PAY_TEXT[b.paymentStatus]}</Pill></span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </div>
+    <form onSubmit={submit} noValidate className="space-y-4">
+      {message && <Alert type="error">{message}</Alert>}
+      <Field label="Full name" error={errors.name}><input name="name" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} className={inputClass} /></Field>
+      <Field label="Email" error={errors.email}><input name="email" type="email" value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} className={inputClass} /></Field>
+      <Field label="Phone" error={errors.phone}><input name="phone" value={v.phone} onChange={(e) => setV({ ...v, phone: e.target.value })} className={inputClass} /></Field>
+      <p className="text-xs text-gray-500">The customer can set their own password with "Forgot password" on the login page.</p>
+      <div className="flex justify-end gap-3"><Button variant="outline" fullWidth={false} onClick={onClose}>Cancel</Button><Button type="submit" fullWidth={false} loading={busy}>Add customer</Button></div>
+    </form>
   );
 }
 
 export default function CustomersAdminPage() {
   const [q, setQ] = useState("");
-  const [open, setOpen] = useState(null);
-  const { data, loading, error, reload } = useLoad(() => adminApi.customers({ q }), [q]);
+  const [adding, setAdding] = useState(false);
+  const navigate = useNavigate();
+  const { data, loading, error } = useLoad(() => adminApi.customers({ q }), [q]);
   const customers = data?.customers ?? [];
   return (
     <div className="space-y-6">
-      <h1 className="font-heading text-2xl font-bold text-ink">Customers</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-heading text-2xl font-bold text-ink">Customers</h1>
+        <Button fullWidth={false} onClick={() => setAdding(true)}>+ Add customer</Button>
+      </div>
       <Panel>
         <Field label="Search customers"><input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Name, email or phone…" className={`${inputClass} max-w-md`} /></Field>
       </Panel>
@@ -80,7 +63,7 @@ export default function CustomersAdminPage() {
               <tbody>
                 {customers.map((c) => (
                   <tr key={c.id} className="border-b border-gray-100 hover:bg-sand/60">
-                    <td className="px-3 py-2.5"><button type="button" onClick={() => setOpen(c.id)} className="font-semibold text-brand hover:underline">{c.name}</button></td>
+                    <td className="px-3 py-2.5"><Link to={`/admin/customers/${c.id}`} className="font-semibold text-brand hover:underline">{c.name}</Link></td>
                     <td className="px-3 py-2.5">{c.email}</td>
                     <td className="px-3 py-2.5">{c.phone}</td>
                     <td className="px-3 py-2.5 whitespace-nowrap">{prettyDate(c.createdAt.slice(0, 10))}</td>
@@ -94,8 +77,8 @@ export default function CustomersAdminPage() {
           </div>
         )}
       </Panel>
-      <Modal open={open !== null} onClose={() => setOpen(null)} title="Customer profile" wide>
-        {open !== null && <Profile id={open} onChanged={reload} onClose={() => setOpen(null)} />}
+      <Modal open={adding} onClose={() => setAdding(false)} title="Add customer">
+        {adding && <AddCustomer onClose={() => setAdding(false)} onCreated={(c) => navigate(`/admin/customers/${c.id}`)} />}
       </Modal>
     </div>
   );

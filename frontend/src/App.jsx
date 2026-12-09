@@ -26,14 +26,18 @@ const GalleryPage = lazy(() => import("./features/info/GalleryPage"));
 const AccountLayout = lazy(() => import("./features/account/AccountLayout"));
 const BookingsPage = lazy(() => import("./features/account/BookingsPage"));
 const BookingDetailPage = lazy(() => import("./features/account/BookingDetailPage"));
-const AdminLayout = lazy(() => import("./features/admin/AdminLayout"));
-const AdminDashboard = lazy(() => import("./features/admin/DashboardPage"));
-const AdminBookings = lazy(() => import("./features/admin/BookingsAdminPage"));
-const AdminPayments = lazy(() => import("./features/admin/PaymentsAdminPage"));
-const AdminCustomers = lazy(() => import("./features/admin/CustomersAdminPage"));
-const AdminReports = lazy(() => import("./features/admin/ReportsPage"));
-const AdminContent = lazy(() => import("./features/admin/ContentPage"));
-const AdminSite = lazy(() => import("./features/admin/SiteInfoPage"));
+const AdminLayout = __ADMIN_ENABLED__ ? lazy(() => import("./features/admin/AdminLayout")) : null;
+const AdminDashboard = __ADMIN_ENABLED__ ? lazy(() => import("./features/admin/DashboardPage")) : null;
+const AdminBookings = __ADMIN_ENABLED__ ? lazy(() => import("./features/admin/BookingsAdminPage")) : null;
+const AdminPayments = __ADMIN_ENABLED__ ? lazy(() => import("./features/admin/PaymentsAdminPage")) : null;
+const AdminCustomers = __ADMIN_ENABLED__ ? lazy(() => import("./features/admin/CustomersAdminPage")) : null;
+const AdminCustomerDetail = __ADMIN_ENABLED__ ? lazy(() => import("./features/admin/CustomerDetailPage")) : null;
+const AdminMenuDetail = __ADMIN_ENABLED__ ? lazy(() => import("./features/admin/MenuItemDetailPage")) : null;
+const AdminRoomDetail = __ADMIN_ENABLED__ ? lazy(() => import("./features/admin/RoomDetailPage")) : null;
+const AdminEventDetail = __ADMIN_ENABLED__ ? lazy(() => import("./features/admin/EventDetailPage")) : null;
+const AdminReports = __ADMIN_ENABLED__ ? lazy(() => import("./features/admin/ReportsPage")) : null;
+const AdminContent = __ADMIN_ENABLED__ ? lazy(() => import("./features/admin/ContentPage")) : null;
+const AdminSite = __ADMIN_ENABLED__ ? lazy(() => import("./features/admin/SiteInfoPage")) : null;
 const OverviewPage = lazy(() => import("./features/account/OverviewPage"));
 const PaymentsPage = lazy(() => import("./features/account/PaymentsPage"));
 const NotificationsPage = lazy(() => import("./features/account/NotificationsPage"));
@@ -102,15 +106,24 @@ export default function App() {
             <Route path="notifications" element={<NotificationsPage />} />
             <Route path="profile" element={<ProfilePage />} />
           </Route>
+          {__ADMIN_ENABLED__ && (
           <Route path="/admin" element={<AdminLayout />}>
             <Route index element={<AdminDashboard />} />
-            <Route path="bookings" element={<AdminBookings />} />
+            <Route path="bookings" element={<AdminBookings key="all" />} />
+            <Route path="restaurant-bookings" element={<AdminBookings key="restaurant" unit="restaurant" />} />
+            <Route path="hotel-bookings" element={<AdminBookings key="hotel" unit="hotel" />} />
+            <Route path="club-bookings" element={<AdminBookings key="club" unit="club" />} />
             <Route path="payments" element={<AdminPayments />} />
             <Route path="customers" element={<AdminCustomers />} />
+            <Route path="customers/:id" element={<AdminCustomerDetail />} />
+            <Route path="menu/:id" element={<AdminMenuDetail />} />
+            <Route path="rooms/:id" element={<AdminRoomDetail />} />
+            <Route path="events/:id" element={<AdminEventDetail />} />
             <Route path="reports" element={<AdminReports />} />
             <Route path="site" element={<AdminSite />} />
             <Route path="content/:section" element={<AdminContent />} />
           </Route>
+          )}
           <Route path="/payment/callback" element={<RequireAuth><PaymentCallbackPage /></RequireAuth>} />
           {IS_MOCK && <Route path="/dev/emails" element={<EmailPreviewPage />} />}
             <Route path="/blog" element={<BlogList />} />

@@ -331,7 +331,7 @@ const mockClubApi = {
     const split = splitPayment(total, payload.paymentOption);
     const free = total === 0;
     const booking = addBooking({
-      reference: newReference("CLB"), unit: "club", title: event.title, startDate: event.date, endDate: null, time: event.time,
+      reference: newReference("CLB"), unit: "club", eventId: event.id, title: event.title, startDate: event.date, endDate: null, time: event.time,
       guests: Number(payload.guests), total, amountPaid: 0, status: "pending", paymentStatus: free ? "not_required" : "unpaid", amountDue: split.pay,
       details: [["Table", table.label]], requests: payload.requests ?? "",
       customer: { name: payload.name, email: payload.email, phone: payload.phone }, createdAt: new Date().toISOString(),

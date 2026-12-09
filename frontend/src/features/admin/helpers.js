@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import { adminApi } from "../../services/adminApi";
+import { SECTIONS } from "./resources";
 
 export const inputClass =
   "w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-ink placeholder:text-gray-400 focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20 disabled:bg-gray-100";
@@ -39,3 +41,18 @@ export function useLoad(load, deps) {
 }
 
 export const UNIT_LABEL = { restaurant: "Restaurant", hotel: "Hotel", club: "Club" };
+
+// Find the editor description (resources.js) for a collection, e.g. "menuItems".
+export const managerFor = (collection) =>
+  Object.values(SECTIONS).flatMap((section) => section.managers).find((manager) => manager.collection === collection);
+
+// Loads the lists a form's dropdowns need (e.g. menu categories). Returns { lookups, options } once ready.
+export function useLookups(manager, extra = []) {
+  const names = [...new Set([manager.filter?.from, ...manager.fields.map((f) => f.from), ...extra].filter(Boolean))];
+  const { data } = useLoad(() => Promise.all(names.map((n) => adminApi.list(n))).then((r) => Object.fromEntries(names.map((n, i) => [n, r[i].items]))), [names.join()]);
+  const lookups = data ?? {};
+  const options = Object.fromEntries(
+    manager.fields.filter((f) => f.from).map((f) => [f.key, (lookups[f.from] ?? []).map((i) => ({ value: i[f.valueKey ?? "id"], label: i[f.labelKey ?? "name"] }))]),
+  );
+  return { lookups, options, ready: data !== null };
+}

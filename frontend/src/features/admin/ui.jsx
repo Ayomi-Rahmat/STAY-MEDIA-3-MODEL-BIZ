@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { FaImage, FaXmark } from "react-icons/fa6";
 import Alert from "../../components/Alert";
 import { adminApi } from "../../services/adminApi";
@@ -135,3 +136,30 @@ export function ImageField({ label, value, onChange }) {
   );
 }
 
+
+// Top of a detail page: back link, title, and buttons on the right.
+export function DetailHeader({ back, backTo, kicker, title, children }) {
+  return (
+    <div>
+      <Link to={backTo} className="text-sm font-semibold text-brand hover:underline">← {back}</Link>
+      <div className="mt-2 flex flex-wrap items-start justify-between gap-3">
+        <div>
+          {kicker && <p className="text-xs font-bold uppercase tracking-widest text-brand">{kicker}</p>}
+          <h1 className="font-heading text-2xl font-bold text-ink">{title}</h1>
+        </div>
+        <div className="flex flex-wrap gap-2">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+// A label/value grid used on detail pages. `rows` is [[label, value], ...]; empty values are skipped.
+export function Facts({ rows }) {
+  return (
+    <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+      {rows.filter(([, value]) => value !== undefined && value !== null && value !== "").map(([label, value]) => (
+        <div key={label}><dt className="text-xs text-gray-500">{label}</dt><dd className="font-semibold text-ink">{value}</dd></div>
+      ))}
+    </dl>
+  );
+}

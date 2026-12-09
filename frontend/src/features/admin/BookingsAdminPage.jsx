@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import NewBooking from "./NewBooking";
 import Alert from "../../components/Alert";
 import Button from "../../components/Button";
 import { adminApi } from "../../services/adminApi";
@@ -15,6 +16,7 @@ function Detail({ reference, onClose, onChanged }) {
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState("cash");
   const [busy, setBusy] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [message, setMessage] = useState({ type: "", text: "" });
 
   const run = async (fn, okText) => {
@@ -93,6 +95,21 @@ function Detail({ reference, onClose, onChanged }) {
         <Button variant="outline" fullWidth={false} onClick={onClose}>Close</Button>
       </div>
 
+      <div className="rounded-xl border border-red-200 bg-red-50/50 p-4">
+        {!confirmDelete ? (
+          <button type="button" onClick={() => setConfirmDelete(true)} className="text-sm font-semibold text-red-700 hover:underline">Delete this booking record…</button>
+        ) : (
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="text-sm text-red-800">Delete {b.reference} permanently?</span>
+            <Button fullWidth={false} loading={busy} className="!from-red-600 !to-red-700" onClick={async () => {
+              setBusy(true);
+              try { await adminApi.deleteBooking(b.reference); onChanged(); onClose(); } catch (e) { setMessage({ type: "error", text: e.message }); setConfirmDelete(false); } finally { setBusy(false); }
+            }}>Yes, delete</Button>
+            <Button variant="outline" fullWidth={false} onClick={() => setConfirmDelete(false)}>Keep</Button>
+          </div>
+        )}
+      </div>
+
       <div>
         <h3 className="font-semibold">Payments for this booking</h3>
         {payments.length === 0 ? <p className="mt-1 text-gray-500">No payments yet.</p> : (
@@ -105,10 +122,12 @@ function Detail({ reference, onClose, onChanged }) {
   );
 }
 
-export default function BookingsAdminPage() {
+export default function BookingsAdminPage({ unit: fixedUnit }) {
   const [params, setParams] = useSearchParams();
-  const [filters, setFilters] = useState({ unit: "all", status: params.get("status") ?? "all", payment: "all", q: "", from: "", to: "" });
+  const [filters, setFilters] = useState({ unit: fixedUnit ?? "all", status: params.get("status") ?? "all", payment: "all", q: "", from: "", to: "" });
   const { data, loading, error, reload } = useLoad(() => adminApi.bookings(filters), [filters]);
+  const [creating, setCreating] = useState(false);
+  const [notice, setNotice] = useState("");
   const open = params.get("open");
   const set = (key) => (e) => setFilters((f) => ({ ...f, [key]: e.target.value }));
   const bookings = data?.bookings ?? [];
@@ -119,11 +138,15 @@ export default function BookingsAdminPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-heading text-2xl font-bold text-ink">Bookings</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-heading text-2xl font-bold text-ink">{fixedUnit ? ({ restaurant: "Restaurant reservations", hotel: "Hotel room bookings", club: "Club reservations" })[fixedUnit] : "All bookings"}</h1>
+        <Button fullWidth={false} onClick={() => { setNotice(""); setCreating(true); }}>+ New booking</Button>
+      </div>
+      {notice && <Alert type="success">{notice}</Alert>}
       <Panel>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
           <Field label="Search" className="lg:col-span-2"><input type="search" value={filters.q} onChange={set("q")} placeholder="Name, email, reference…" className={inputClass} /></Field>
-          <Field label="Business"><select value={filters.unit} onChange={set("unit")} className={inputClass}><option value="all">All</option><option value="restaurant">Restaurant</option><option value="hotel">Hotel</option><option value="club">Club</option></select></Field>
+          {!fixedUnit && <Field label="Business"><select value={filters.unit} onChange={set("unit")} className={inputClass}><option value="all">All</option><option value="restaurant">Restaurant</option><option value="hotel">Hotel</option><option value="club">Club</option></select></Field>}
           <Field label="Status"><select value={filters.status} onChange={set("status")} className={inputClass}><option value="all">All</option>{["pending", "confirmed", "completed", "cancelled"].map((s) => <option key={s} value={s}>{s}</option>)}</select></Field>
           <Field label="Payment"><select value={filters.payment} onChange={set("payment")} className={inputClass}><option value="all">All</option>{Object.entries(PAY_TEXT).filter(([k]) => !["success", "failed"].includes(k)).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></Field>
           <div className="flex items-end"><Button variant="outline" onClick={exportCsv} disabled={!bookings.length}>Export CSV</Button></div>
@@ -156,6 +179,9 @@ export default function BookingsAdminPage() {
         )}
       </Panel>
 
+      <Modal open={creating} onClose={() => setCreating(false)} title={`New ${fixedUnit ? UNIT_LABEL[fixedUnit].toLowerCase() : ""} booking`} wide>
+        {creating && <NewBooking unit={fixedUnit} onClose={() => setCreating(false)} onCreated={(b) => { setCreating(false); setNotice(`Booking ${b.reference} was created.`); reload(); }} />}
+      </Modal>
       <Modal open={Boolean(open)} onClose={() => setParams({})} title={`Booking ${open ?? ""}`} wide>
         {open && <Detail reference={open} onClose={() => setParams({})} onChanged={reload} />}
       </Modal>
