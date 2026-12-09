@@ -11,6 +11,7 @@ import Rooms from "./sections/Rooms";
 import HotelFacilities from "./sections/HotelFacilities";
 import HotelBooking from "./sections/HotelBooking";
 import RoomModal from "./components/RoomModal";
+import Photo from "../../components/Photo";
 
 const scrollToId = (id) => {
   // wait one frame so newly shown content exists before we scroll to it
@@ -91,8 +92,14 @@ export default function HotelPage() {
           address: { "@type": "PostalAddress", streetAddress: SITE.address, addressLocality: "Lagos", addressCountry: "NG" },
         }}
       />
-      <HotelHero />
-      <AvailabilitySearch stay={stay} onChange={updateStay} onSearch={search} loading={checking} error={searchError} hint={hint} />
+            <div className="relative bg-night text-white">
+        <Photo src="/images/hotel-hero.jpg" alt="" loading="eager" className="absolute inset-0 h-full w-full object-cover" />
+        <div aria-hidden="true" className="absolute inset-0 bg-night/60" />
+        <div className="relative">
+          <HotelHero />
+          <AvailabilitySearch stay={stay} onChange={updateStay} onSearch={search} loading={checking} error={searchError} hint={hint} />
+        </div>
+      </div>
       <Rooms
         rooms={rooms}
         loading={loading}

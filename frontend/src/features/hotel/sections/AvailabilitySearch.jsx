@@ -40,7 +40,7 @@ export default function AvailabilitySearch({ stay, onChange, onSearch, loading, 
   };
 
   return (
-    <section id="availability" className="scroll-mt-22 bg-cream pb-16">
+    <section id="availability" className="scroll-mt-22 pb-16">
       <div className="container-x">
         <form
           onSubmit={handleSubmit}

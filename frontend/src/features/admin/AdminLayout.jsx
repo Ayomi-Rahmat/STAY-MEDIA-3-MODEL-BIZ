@@ -90,7 +90,7 @@ export default function AdminLayout() {
   return (
     <div className="min-h-screen bg-sand lg:grid lg:grid-cols-[16rem_1fr]">
       <Seo title="Admin" path="/admin" noindex />
-      <aside className="hidden flex-col bg-night text-white lg:sticky lg:top-0 lg:flex lg:h-screen">
+      <aside className="hidden print:hidden flex-col bg-night text-white lg:sticky lg:top-0 lg:flex lg:h-screen">
         <div className="border-b border-white/10 px-5 py-5 font-heading text-xl font-bold">Admin<span className="text-accent"> Panel</span></div>
         <Sidebar />
       </aside>
@@ -108,7 +108,7 @@ export default function AdminLayout() {
       )}
 
       <div className="min-w-0">
-        <header className="sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 py-3 sm:px-6">
+        <header className="print:hidden sticky top-0 z-30 flex items-center justify-between gap-3 border-b border-gray-200 bg-white px-4 py-3 sm:px-6">
           <button type="button" aria-label="Open menu" onClick={() => setOpen(true)} className="rounded-lg p-2 text-ink hover:bg-gray-100 lg:hidden"><FaBars aria-hidden="true" /></button>
           <p className="hidden text-sm text-gray-500 sm:block">Signed in as <span className="font-semibold text-ink">{user.name}</span></p>
           <div className="ml-auto flex items-center gap-4 text-sm font-semibold">

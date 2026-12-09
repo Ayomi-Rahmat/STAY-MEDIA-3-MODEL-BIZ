@@ -3,11 +3,11 @@ import { IMAGES } from "../../../data/images";
 // Content that belongs only to the Restaurant (sample text - replace with the real details).
 
 export const GALLERY = [
-  { src: IMAGES.galleryBurger, alt: "Classic cheeseburger with fresh lettuce and tomato" },
-  { src: IMAGES.menuMargherita, alt: "Wood-fired pizza" },
-  { src: IMAGES.menuNashville, alt: "Crispy chicken sandwich with sauce" },
-  { src: IMAGES.menuLavaCake, alt: "Chocolate dessert with sprinkles" },
-  { src: IMAGES.menuFajita, alt: "Grilled steak and vegetables" },
+  { src: "https://res.cloudinary.com/wgix4ofp/image/upload/v1796821116/gallery-burger.jpg.jpg", alt: "Classic cheeseburger with fresh lettuce and tomato" },
+  { src: "https://res.cloudinary.com/wgix4ofp/image/upload/v1796821087/menu-margherita.jpg.jpg", alt: "Wood-fired pizza" },
+  { src: "https://res.cloudinary.com/wgix4ofp/image/upload/v1796821085/menu-nashville.jpg.jpg", alt: "Crispy chicken sandwich with sauce" },
+  { src: "https://res.cloudinary.com/wgix4ofp/image/upload/v1796821256/menu-lava-cake.jpg.jpg", alt: "Chocolate dessert with sprinkles" },
+  { src: "https://res.cloudinary.com/wgix4ofp/image/upload/v1796821263/menu-fajita.jpg.jpg", alt: "Grilled steak and vegetables" },
 ];
 
 // time: null means closed that day

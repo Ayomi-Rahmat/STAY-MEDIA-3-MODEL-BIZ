@@ -1,6 +1,7 @@
 import { FaCalendarDays } from "react-icons/fa6";
 import SectionHeading from "../../../components/SectionHeading";
 import useContent from "../../../hooks/useContent";
+import { cld } from "../../../utils/cloudinary";
 
 const GLASS = "rounded-2xl border border-white/15 bg-white/10 p-6 backdrop-blur-sm";
 
@@ -10,10 +11,11 @@ export default function OpeningHours() {
     <section
       id="hours"
       className="scroll-mt-22 py-20 text-white"
-      style={{
-        backgroundColor: "#255a43",
-        backgroundImage:
-          "repeating-linear-gradient(135deg, rgba(255,255,255,0.04) 0 1px, transparent 1px 22px), linear-gradient(160deg, #2b6a4e, #1f4d38)",
+            style={{
+        backgroundColor: "#143642",
+        backgroundImage: `linear-gradient(rgba(11,31,38,0.78), rgba(11,31,38,0.78)), url('${cld("https://res.cloudinary.com/wgix4ofp/image/upload/v1796821290/restaurant-hours-bg.jpg.jpg", 1600)}')`,
+        backgroundSize: "cover",
+        backgroundPosition: "center",
       }}
     >
       <div className="container-x">

@@ -5,7 +5,7 @@ import useContent from "../../../hooks/useContent";
 
 // Photo grid. The first photo is big (two rows tall); the other four fill the remaining cells.
 export default function Gallery() {
-  const photos = useContent("gallery").filter((photo) => photo.unit === "restaurant").slice(0, 5);
+  const photos = useContent("gallery").filter((photo) => photo.unit === "restaurant").slice(0, 8);
   return (
     <section id="gallery" className="scroll-mt-22 bg-sand py-20">
       <div className="container-x">

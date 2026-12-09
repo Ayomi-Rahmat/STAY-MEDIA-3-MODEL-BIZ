@@ -22,7 +22,7 @@ export default function CookieBanner() {
     <div
       role="region"
       aria-label="Cookie notice"
-      className="fixed inset-x-4 bottom-4 z-[60] mx-auto flex max-w-3xl flex-col gap-4 rounded-2xl bg-night p-5 text-sm text-white shadow-2xl sm:flex-row sm:items-center"
+      className="print:hidden fixed inset-x-4 bottom-4 z-60 mx-auto flex max-w-3xl flex-col gap-4 rounded-2xl bg-night p-5 text-sm text-white shadow-2xl sm:flex-row sm:items-center"
     >
       <p className="flex-1 text-white/80">
         We use cookies to understand how the website is used and to improve it. See our{" "}

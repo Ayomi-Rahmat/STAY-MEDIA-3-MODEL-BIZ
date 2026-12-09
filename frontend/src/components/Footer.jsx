@@ -36,7 +36,7 @@ function ColumnHeading({ children }) {
 
 export default function Footer({ onSelectCategory }) {
   return (
-    <footer className="bg-night text-gray-400">
+    <footer className="bg-night text-gray-400 print:hidden">
       <div className="container-x grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.8fr_1.3fr]">
         <div>
           <p className="font-heading text-3xl font-bold text-white">
