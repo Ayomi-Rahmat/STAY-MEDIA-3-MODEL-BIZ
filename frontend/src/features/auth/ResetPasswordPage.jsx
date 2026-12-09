@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { FiKey } from "react-icons/fi";
 import AuthCardLayout from "../../layouts/AuthCardLayout";
 import PasswordInput from "../../components/PasswordInput";
@@ -12,7 +12,11 @@ import { validatePassword } from "../../utils/validators";
 export default function ResetPassword() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [params] = useSearchParams();
+  // Real backend: the e-mail link is /reset-password?token=XXXX. Mock mode: email + resetToken come from the OTP screen.
+  const urlToken = params.get("token");
   const { email, resetToken } = location.state ?? {};
+  const token = urlToken || resetToken;
 
   const [form, setForm] = useState({ password: "", confirm: "" });
   const [errors, setErrors] = useState({});
@@ -20,7 +24,7 @@ export default function ResetPassword() {
   const [loading, setLoading] = useState(false);
 
   // Skipped the earlier steps? Send them back to the start.
-  if (!email || !resetToken) return <Navigate to="/forgot-password" replace />;
+  if (!token) return <Navigate to="/forgot-password" replace />;
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -42,7 +46,7 @@ export default function ResetPassword() {
 
     setLoading(true);
     try {
-      await authApi.resetPassword({ email, resetToken, password: form.password });
+      await authApi.resetPassword({ email, token, resetToken: token, password: form.password });
       navigate("/login", {
         replace: true,
         state: { message: "Password updated. You can now log in with your new password." },

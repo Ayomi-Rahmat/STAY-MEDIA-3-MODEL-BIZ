@@ -1,5 +1,6 @@
 import { FaBellConcierge, FaBolt, FaCar, FaMugHot, FaPlaneArrival, FaShirt, FaUtensils, FaWifi } from "react-icons/fa6";
 import SectionHeading from "../../../components/SectionHeading";
+import FacilityStrip from "../../../components/FacilityStrip";
 import useContent from "../../../hooks/useContent";
 
 const ICONS = {
@@ -14,9 +15,13 @@ const ICONS = {
 };
 
 // PRD 4.3: hotel facilities. House rules sit underneath so guests see them before booking.
-export default function HotelFacilities() {
+export default function HotelFacilities({ compact = false }) {
   const facilities = useContent("hotelFacilities");
   const rules = useContent("hotelRules");
+  if (compact) {
+    const items = facilities.slice(0, 3).map(({ icon, title }) => ({ Icon: ICONS[icon] ?? FaBellConcierge, title }));
+    return <FacilityStrip eyebrow="Comfort & Care" title={<>Facilities &amp; <span className="text-brand">Services</span></>} items={items} to="/hotel/facilities" />;
+  }
   return (
     <section id="facilities" className="scroll-mt-22 bg-cream py-20">
       <div className="container-x">

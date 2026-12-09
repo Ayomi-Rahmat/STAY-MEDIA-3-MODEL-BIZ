@@ -10,7 +10,6 @@ import Alert from "../../../components/Alert";
 import useFormState from "../../../hooks/useFormState";
 import { useAuth } from "../../../context/AuthContext";
 import { clubApi, paymentsApi } from "../../../services/api";
-import RequireLogin from "../../../components/RequireLogin";
 import PaymentOptions from "../../../components/PaymentOptions";
 import MockCheckout from "../../../components/MockCheckout";
 import { splitPayment } from "../../../utils/payment";
@@ -153,7 +152,6 @@ export default function ClubReservation({ events, selectedId, onSelectEvent }) {
           subtitle="Choose a night and a table. We will confirm your reservation by email."
         />
         <div className="mt-12">
-        <RequireLogin action="reserve a table">
         <div className="mx-auto max-w-3xl rounded-3xl bg-white p-6 shadow-xl shadow-black/5 sm:p-8">
           {confirmation ? (
             <div className="py-6 text-center" role="status">
@@ -226,7 +224,6 @@ export default function ClubReservation({ events, selectedId, onSelectEvent }) {
             </form>
           )}
         </div>
-        </RequireLogin>
         </div>
       </div>
     </section>

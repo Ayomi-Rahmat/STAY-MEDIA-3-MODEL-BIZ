@@ -6,7 +6,7 @@ import Input from "../../components/Input";
 import PasswordInput from "../../components/PasswordInput";
 import Button from "../../components/Button";
 import Alert from "../../components/Alert";
-import { authApi } from "../../services/api";
+import { authApi, IS_MOCK } from "../../services/api";
 import { useAuth } from "../../context/AuthContext";
 import { isEmail } from "../../utils/validators";
 import { SITE } from "../../data/site";
@@ -55,6 +55,8 @@ export default function Login() {
   const [form, setForm] = useState({ email: "", password: "", remember: false });
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState("");
+  const [needsVerify, setNeedsVerify] = useState(false);
+  const [resent, setResent] = useState("");
   const [loading, setLoading] = useState(false);
 
   // One handler for every field: uses the input's `name` to know which value to update.
@@ -83,6 +85,7 @@ export default function Login() {
       navigate(location.state?.from ?? "/", { replace: true });
     } catch (error) {
       setServerError(error.message ?? "Something went wrong. Please try again.");
+      setNeedsVerify(!IS_MOCK && /verif/i.test(error.message ?? ""));
       setErrors((current) => ({ ...current, ...(error.fieldErrors ?? {}) }));
     } finally {
       setLoading(false);
@@ -97,6 +100,23 @@ export default function Login() {
       <form onSubmit={handleSubmit} noValidate className="mt-7 space-y-5">
         <Alert type="success">{location.state?.message}</Alert>
         <Alert type="error">{serverError}</Alert>
+        <Alert type="success">{resent}</Alert>
+        {needsVerify && !resent && (
+          <button
+            type="button"
+            className="text-sm font-semibold text-brand hover:underline"
+            onClick={async () => {
+              try {
+                await authApi.resendVerification({ email: form.email.trim() });
+                setResent("If your account requires verification, a new email will be sent. (You can request one every 60 seconds.)");
+              } catch (error) {
+                setServerError(error.message);
+              }
+            }}
+          >
+            Resend verification email
+          </button>
+        )}
 
         <Input
           label="Email Address"

@@ -1,5 +1,5 @@
 // One button used everywhere. Change it here and every button on the site updates.
-//   variant="primary"  -> solid red (main action)
+//   variant="primary"  -> solid orange (main action)
 //   variant="outline"  -> white with border (secondary action)
 //   loading            -> shows a spinner and blocks double-clicks
 export default function Button({
@@ -13,13 +13,13 @@ export default function Button({
   ...props
 }) {
   const base =
-    "inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-4 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0";
+    "inline-flex items-center justify-center gap-2 rounded-lg px-6 py-3.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-4 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0";
 
   const variants = {
     primary:
-      "bg-linear-to-r from-brand to-brand-dark text-white shadow-lg shadow-brand/25 hover:-translate-y-0.5 hover:shadow-xl focus-visible:ring-brand/30",
+      "bg-cta text-primary-800 hover:bg-cta-hover active:translate-y-px focus-visible:ring-primary-800/40",
     outline:
-      "border border-gray-200 bg-white text-ink hover:border-brand hover:text-brand focus-visible:ring-brand/20",
+      "border-[1.5px] border-primary-800 bg-transparent text-primary-800 hover:bg-primary-100 focus-visible:ring-primary-800/30",
   };
 
   return (

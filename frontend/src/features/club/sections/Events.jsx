@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { FaCalendarDay, FaClock, FaMusic } from "react-icons/fa6";
 import Photo from "../../../components/Photo";
 import SectionHeading from "../../../components/SectionHeading";
@@ -76,9 +77,14 @@ export default function Events({ events, loading, error, onRetry, onReserve }) {
                         {event.entryFee === 0 ? "Free entry" : formatPrice(event.entryFee)}
                         {event.entryFee > 0 && <span className="font-body text-xs font-normal text-gray-500"> entry</span>}
                       </p>
-                      <Button fullWidth={false} className="rounded-full" onClick={() => onReserve(event)} aria-label={`Reserve a table for ${event.title}`}>
-                        Reserve
-                      </Button>
+                      <div className="flex gap-2">
+                        <Link to={`/club/events/${event.id}`} className="inline-flex items-center rounded-full border-[1.5px] border-primary-800 px-4 py-2.5 text-xs font-semibold text-primary-800 transition hover:bg-primary-100" aria-label={`View details of ${event.title}`}>
+                          View Details
+                        </Link>
+                        <Button fullWidth={false} className="rounded-full px-5 py-2.5 text-xs" onClick={() => onReserve(event)} aria-label={`Reserve a table for ${event.title}`}>
+                          Reserve
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 </article>

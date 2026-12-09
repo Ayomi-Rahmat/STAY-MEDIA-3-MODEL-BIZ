@@ -23,24 +23,30 @@ export const IS_MOCK = USE_MOCK; // pages use this to show test-only things (lik
 export const TOKEN_KEY = "sarab_token";
 
 // If the backend developer names the routes differently, change them here.
+// Auth endpoints below match the backend developer's API documentation v1.1 (PHP files, session cookie + CSRF).
 const ENDPOINTS = {
-  login: "/api/auth/login",
-  register: "/api/auth/register",
-  forgotPassword: "/api/auth/forgot-password",
-  verifyOtp: "/api/auth/verify-otp",
-  resetPassword: "/api/auth/reset-password",
-  logout: "/api/auth/logout",
+  csrf: "/api/security/csrf.php",
+  login: "/api/auth/login.php",
+  register: "/api/auth/register.php",
+  me: "/api/auth/me.php",
+  verifyEmail: "/api/auth/verify-email.php",
+  resendVerification: "/api/auth/resend-verification.php",
+  forgotPassword: "/api/auth/forgot-password.php",
+  verifyOtp: "/api/auth/verify-otp", // mock only - the real backend resets by e-mail link, not a code
+  resetPassword: "/api/auth/reset-password.php",
+  logout: "/api/auth/logout.php",
+  authProfile: "/api/auth/profile.php",
+  authChangePassword: "/api/auth/change-password.php",
   menu: "/api/menu",
   menuItem: (id) => `/api/menu/${id}`,
   bookings: "/api/bookings",
   payments: "/api/payments",
   paymentVerify: "/api/payments/verify",
   myBookings: "/api/bookings/mine",
+  bookingLookup: "/api/bookings/lookup", // guests: reference + email
   booking: (reference) => `/api/bookings/${reference}`,
   cancelBooking: (reference) => `/api/bookings/${reference}/cancel`,
   payBalance: (reference) => `/api/bookings/${reference}/pay-balance`,
-  profile: "/api/account/profile",
-  changePassword: "/api/account/change-password",
   hotelRooms: "/api/hotel/rooms",
   clubEvents: "/api/club/events",
   hotelAvailability: "/api/hotel/availability",
@@ -57,17 +63,46 @@ const client = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
   headers: { "Content-Type": "application/json", Accept: "application/json" },
   timeout: 15000,
+  // The backend logs customers in with a PHP SESSION COOKIE (not a token), so the browser must send cookies.
+  withCredentials: true,
 });
 
-// Automatically attach the login token (if there is one) to every request.
-client.interceptors.request.use((config) => {
-  try {
-    const token = localStorage.getItem(TOKEN_KEY);
-    if (token) config.headers.Authorization = `Bearer ${token}`;
-  } catch {
-    // storage unavailable (private mode) - carry on without a token
+// CSRF: every state-changing request (POST/PATCH/DELETE) needs the header X-CSRF-Token.
+// We fetch the token once from csrf.php, keep it in memory (never in storage) and refetch after login/logout,
+// because the backend ties the token to the session and the session id changes at login.
+let csrfToken = null;
+export const clearCsrf = () => {
+  csrfToken = null;
+};
+async function getCsrf() {
+  if (csrfToken) return csrfToken;
+  const { data } = await client.get(ENDPOINTS.csrf);
+  csrfToken = data?.csrf_token ?? data?.token ?? data?.data?.csrf_token ?? data?.data?.token ?? (typeof data === "string" ? data : null);
+  return csrfToken;
+}
+const SAFE_METHODS = ["get", "head", "options"];
+
+client.interceptors.request.use(async (config) => {
+  if (!USE_MOCK && !SAFE_METHODS.includes((config.method ?? "get").toLowerCase())) {
+    const token = await getCsrf();
+    if (token) config.headers["X-CSRF-Token"] = token;
   }
   return config;
+});
+
+client.interceptors.response.use(undefined, async (error) => {
+  const { response, config } = error;
+  // Stale CSRF token (403): fetch a fresh one and retry the request once.
+  if (response?.status === 403 && config && !config._retried && !SAFE_METHODS.includes((config.method ?? "get").toLowerCase())) {
+    config._retried = true;
+    clearCsrf();
+    return client(config);
+  }
+  // Session expired / invalidated (401) on a normal call: tell AuthContext to log the customer out locally.
+  if (response?.status === 401 && !String(config?.url ?? "").includes("/auth/login") && !String(config?.url ?? "").includes("/auth/me")) {
+    window.dispatchEvent(new Event("auth:unauthorized"));
+  }
+  return Promise.reject(error);
 });
 
 // Turns any axios failure into one predictable shape the pages can show:
@@ -123,6 +158,16 @@ export async function del(url) {
   try {
     const response = await client.delete(url);
     return response.data?.data ?? {};
+  } catch (error) {
+    throw toApiError(error);
+  }
+}
+
+// The auth endpoints reply { success, message, user } (no `data` wrapper), so they need the whole body.
+async function request(method, url, body) {
+  try {
+    const response = await client.request({ method, url, data: body });
+    return response.data ?? {};
   } catch (error) {
     throw toApiError(error);
   }
@@ -186,17 +231,84 @@ const mockApi = {
   async logout() {
     return {};
   },
+  async verifyEmail({ token }) {
+    await wait();
+    if (token === "bad") throw fail("Invalid verification token.", 400);
+    return {};
+  },
+  async resendVerification() {
+    await wait();
+    return {};
+  },
 };
 
 /* ---------------- REAL API ---------------- */
 
+// Backend users have first_name / last_name; the whole site uses one `name`. Convert at this border only.
+const fromBackendUser = (u) =>
+  u && {
+    id: u.id,
+    name: [u.first_name, u.last_name].filter(Boolean).join(" ").trim(),
+    email: u.email,
+    phone: u.phone ?? "",
+    role: u.role ?? "customer",
+  };
+const splitName = (full = "") => {
+  const [first = "", ...rest] = full.trim().split(/\s+/);
+  return { first_name: first, last_name: rest.join(" ") };
+};
+// The documented phone format is local (08012345678); our forms hold +234XXXXXXXXXX.
+const toLocalPhone = (phone = "") => phone.replace(/^\+234/, "0");
+// Backend field names -> our form field names, so server errors land under the right input.
+const FIELD_MAP = { first_name: "name", last_name: "name", password_confirmation: "confirm", current_password: "currentPassword", new_password: "newPassword" };
+const mapFieldErrors = (error) => ({
+  ...error,
+  fieldErrors: Object.fromEntries(Object.entries(error.fieldErrors ?? {}).map(([key, value]) => [FIELD_MAP[key] ?? key, Array.isArray(value) ? value[0] : value])),
+});
+
 const realApi = {
-  login: (payload) => post(ENDPOINTS.login, payload),
-  register: (payload) => post(ENDPOINTS.register, payload),
-  forgotPassword: (payload) => post(ENDPOINTS.forgotPassword, payload),
-  verifyOtp: (payload) => post(ENDPOINTS.verifyOtp, payload),
-  resetPassword: (payload) => post(ENDPOINTS.resetPassword, payload),
-  logout: () => post(ENDPOINTS.logout, {}),
+  async login({ email, password }) {
+    const body = await request("post", ENDPOINTS.login, { email, password }).catch((e) => {
+      throw mapFieldErrors(e);
+    });
+    clearCsrf(); // the session id was regenerated, so the old CSRF token is dead
+    return { user: fromBackendUser(body.user) };
+  },
+  // Registering does NOT log the customer in - the e-mail must be verified first.
+  async register({ name, email, phone, password }) {
+    await request("post", ENDPOINTS.register, {
+      ...splitName(name),
+      email,
+      phone: toLocalPhone(phone),
+      password,
+      password_confirmation: password,
+    }).catch((e) => {
+      throw mapFieldErrors(e);
+    });
+    return { needsVerification: true };
+  },
+  async me() {
+    const body = await request("get", ENDPOINTS.me);
+    return { user: fromBackendUser(body.user) };
+  },
+  verifyEmail: ({ token }) => request("post", ENDPOINTS.verifyEmail, { token }),
+  resendVerification: ({ email }) => request("post", ENDPOINTS.resendVerification, { email }),
+  forgotPassword: ({ email }) => request("post", ENDPOINTS.forgotPassword, { email }),
+  verifyOtp: async () => {
+    throw fail("The real backend resets passwords with an e-mail link, not a code.", 400);
+  },
+  resetPassword: ({ token, password }) =>
+    request("post", ENDPOINTS.resetPassword, { token, password, password_confirmation: password }).catch((e) => {
+      throw mapFieldErrors(e);
+    }),
+  async logout() {
+    try {
+      await request("post", ENDPOINTS.logout, {});
+    } finally {
+      clearCsrf();
+    }
+    return {};
+  },
 };
 
 export const authApi = USE_MOCK ? mockApi : realApi;
@@ -410,6 +522,15 @@ const mockBookingsApi = {
     if (!booking) throw fail("We could not find this booking.", 404);
     return booking;
   },
+  // Guests (no account) find a booking with its reference + the e-mail used to book.
+  async lookup({ reference, email }) {
+    await wait(500);
+    const booking = findBooking(String(reference).trim().toUpperCase());
+    if (!booking || booking.customer?.email?.toLowerCase() !== String(email).trim().toLowerCase()) {
+      throw fail("We could not find a booking with those details. Check the reference and the email you used.", 404);
+    }
+    return booking;
+  },
   async cancel(reference) {
     await wait();
     const booking = findBooking(reference);
@@ -442,7 +563,8 @@ const mockBookingsApi = {
 const realBookingsApi = {
   list: () => get(ENDPOINTS.myBookings),
   get: (reference) => get(ENDPOINTS.booking(reference)),
-  cancel: (reference) => post(ENDPOINTS.cancelBooking(reference), {}),
+  lookup: ({ reference, email }) => get(ENDPOINTS.bookingLookup, { reference, email }),
+  cancel: (reference, extra = {}) => post(ENDPOINTS.cancelBooking(reference), extra),
   payBalance: (reference) => post(ENDPOINTS.payBalance(reference), {}),
   verifyPayment: (reference) => get(ENDPOINTS.paymentVerify, { reference }),
 };
@@ -466,8 +588,22 @@ const mockAccountApi = {
 };
 
 const realAccountApi = {
-  updateProfile: (payload) => post(ENDPOINTS.profile, payload),
-  changePassword: (payload) => post(ENDPOINTS.changePassword, payload),
+  // PATCH profile.php edits first_name, last_name and phone only (e-mail cannot be changed here).
+  async updateProfile({ name, phone }) {
+    const names = splitName(name);
+    await request("patch", ENDPOINTS.authProfile, { ...names, phone: toLocalPhone(phone) }).catch((e) => {
+      throw mapFieldErrors(e);
+    });
+    return { user: { name: `${names.first_name} ${names.last_name}`.trim(), phone } };
+  },
+  changePassword: ({ currentPassword, newPassword }) =>
+    request("post", ENDPOINTS.authChangePassword, {
+      current_password: currentPassword,
+      new_password: newPassword,
+      password_confirmation: newPassword,
+    }).catch((e) => {
+      throw mapFieldErrors(e);
+    }),
 };
 
 export const accountApi = USE_MOCK ? mockAccountApi : realAccountApi;

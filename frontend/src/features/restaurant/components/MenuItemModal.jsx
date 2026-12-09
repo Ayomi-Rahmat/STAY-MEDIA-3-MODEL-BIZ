@@ -63,7 +63,7 @@ export default function MenuItemModal({ item, categoryLabel, onClose, onReserve 
                 <FaStar aria-hidden="true" className="text-accent" /> {item.rating} ({item.reviews} reviews)
               </span>
             )}
-            {item.badge && <span className="rounded-md bg-brand px-2 py-0.5 text-[11px] font-bold text-white">{item.badge}</span>}
+            {item.badge && <span className="rounded-md bg-cta text-primary-800 px-2 py-0.5 text-[11px] font-bold text-white">{item.badge}</span>}
           </p>
 
           <p className="mt-3 flex items-baseline gap-2">

@@ -7,7 +7,7 @@ import Logo from "../components/Logo";
 export default function AuthSplitLayout({ panel, children }) {
   return (
     <div className="min-h-screen lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-      <aside className="relative hidden overflow-hidden bg-linear-to-br from-[#1f0502] via-[#4a0f07] to-brand-dark p-12 text-white lg:flex lg:flex-col">
+      <aside className="relative hidden overflow-hidden bg-linear-to-br from-primary-900 via-primary-800 to-primary-600 p-12 text-white lg:flex lg:flex-col">
         {/* soft decorative glows */}
         <div className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-accent/20 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-32 -left-20 h-96 w-96 rounded-full bg-flame/20 blur-3xl" />

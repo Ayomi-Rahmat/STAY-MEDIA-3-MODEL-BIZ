@@ -5,6 +5,7 @@ import SiteLayout from "../../layouts/SiteLayout";
 import Seo from "../../components/Seo";
 import Button from "../../components/Button";
 import { bookingsApi, IS_MOCK } from "../../services/api";
+import { useAuth } from "../../context/AuthContext";
 import { trackEvent } from "../../utils/analytics";
 import { formatPrice } from "../../utils/format";
 import { balanceOf, whenText } from "./utils";
@@ -18,6 +19,9 @@ import { balanceOf, whenText } from "./utils";
 */
 export default function PaymentCallbackPage() {
   const [params] = useSearchParams();
+  const { isAuthenticated } = useAuth();
+  // Guests have no account pages: send them to "Find my booking" instead.
+  const bookingLink = (ref) => (isAuthenticated ? `/account/bookings/${ref}` : "/booking-lookup");
   const reference = params.get("reference") ?? params.get("trxref") ?? "";
   const demoFailed = IS_MOCK && params.get("demo") === "failed";
   const [state, setState] = useState(() =>
@@ -84,7 +88,7 @@ export default function PaymentCallbackPage() {
                 </dl>
                 <p className="mt-4 text-sm text-gray-500">A receipt was sent to <b className="text-ink">{booking.customer.email}</b>.</p>
                 <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-                  <Link to={`/account/bookings/${booking.reference}`}><Button fullWidth={false} className="w-full rounded-full sm:w-auto">View my booking</Button></Link>
+                  <Link to={bookingLink(booking.reference)}><Button fullWidth={false} className="w-full rounded-full sm:w-auto">{isAuthenticated ? "View my booking" : "Find my booking"}</Button></Link>
                   <Link to="/"><Button variant="outline" fullWidth={false} className="w-full rounded-full sm:w-auto">Back to home</Button></Link>
                 </div>
               </>
@@ -98,7 +102,7 @@ export default function PaymentCallbackPage() {
                   We have not received your payment, so no money was taken. If you were charged, please contact us with reference <b className="text-ink">{reference}</b>.
                 </p>
                 <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-                  <Link to={`/account/bookings/${reference}`}><Button fullWidth={false} className="w-full rounded-full sm:w-auto">Try paying again</Button></Link>
+                  <Link to={bookingLink(reference)}><Button fullWidth={false} className="w-full rounded-full sm:w-auto">Try paying again</Button></Link>
                   <Link to="/contact"><Button variant="outline" fullWidth={false} className="w-full rounded-full sm:w-auto">Contact us</Button></Link>
                 </div>
               </>
@@ -109,7 +113,7 @@ export default function PaymentCallbackPage() {
                 <FaCircleXmark aria-hidden="true" className="mx-auto text-6xl text-red-500" />
                 <h1 className="mt-5 font-heading text-3xl font-bold">We could not check your payment</h1>
                 <p className="mt-2 text-sm text-gray-500">{message}</p>
-                <Link to="/account/bookings" className="mt-6 inline-block font-semibold text-brand hover:underline">Go to my bookings</Link>
+                <Link to={isAuthenticated ? "/account/bookings" : "/booking-lookup"} className="mt-6 inline-block font-semibold text-brand hover:underline">{isAuthenticated ? "Go to my bookings" : "Find my booking"}</Link>
               </>
             )}
           </div>

@@ -16,7 +16,7 @@ export const writeBookings = (list) => writeCollection("bookings", list);
 export const findBooking = (reference) => readBookings().find((booking) => booking.reference === reference);
 
 export function addBooking(booking) {
-  const record = { userId: currentMockUser()?.id ?? 1, adminNote: "", roomId: null, ...booking };
+  const record = { userId: currentMockUser()?.id ?? null, adminNote: "", roomId: null, ...booking };
   writeBookings([record, ...readBookings()]);
   return record;
 }

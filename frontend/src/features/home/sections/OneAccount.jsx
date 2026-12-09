@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { FaBell, FaCalendarCheck, FaReceipt } from "react-icons/fa6";
+import { useAuth } from "../../../context/AuthContext";
 
 const PERKS = [
   { icon: FaCalendarCheck, title: "All bookings in one place", text: "Tables, rooms and club nights appear in a single account." },
@@ -8,7 +9,9 @@ const PERKS = [
 ];
 
 // Explains that one account works across the restaurant, hotel and club.
-export default function OneAccount() {
+export default function OneAccount() {  const { isAuthenticated } = useAuth();
+  if (isAuthenticated) return null; // already signed in: nothing to sell
+
   return (
     <section className="bg-white py-16">
       <div className="container-x">
@@ -33,7 +36,7 @@ export default function OneAccount() {
             ))}
           </ul>
           <div className="mt-10 text-center">
-            <Link to="/register" className="inline-block rounded-full bg-brand px-8 py-3 text-sm font-bold transition hover:-translate-y-0.5">
+            <Link to="/register" className="inline-block rounded-full bg-cta text-primary-800 hover:bg-cta-hover px-8 py-3 text-sm font-bold transition hover:-translate-y-0.5">
               Create Your Account
             </Link>
           </div>

@@ -14,7 +14,7 @@ export default function Toast({ message, onClose }) {
   return (
     <div
       role="status"
-      className="fixed bottom-6 left-1/2 z-50 w-[calc(100%-3rem)] max-w-md -translate-x-1/2 rounded-xl bg-ink px-5 py-3.5 text-center text-sm text-white shadow-2xl"
+      className="print:hidden fixed bottom-6 left-1/2 z-50 w-[calc(100%-3rem)] max-w-md -translate-x-1/2 rounded-xl bg-ink px-5 py-3.5 text-center text-sm text-white shadow-2xl"
     >
       {message}
     </div>

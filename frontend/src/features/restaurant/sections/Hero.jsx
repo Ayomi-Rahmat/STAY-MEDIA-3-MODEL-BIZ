@@ -26,20 +26,13 @@ export default function Hero() {
   return (
     <section id="home" className="relative scroll-mt-22 overflow-hidden bg-cream">
       {/* faint decorative word behind the headline */}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-10 left-1/4 select-none font-heading text-[18rem] font-bold leading-none text-ink/3 max-lg:hidden"
-      >
-        Food
-      </span>
+            <Photo src="https://res.cloudinary.com/wgix4ofp/image/upload/v1796821296/restaurant-hero-bg.jpg.jpg" alt="" loading="eager" className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-15" />
 
       <div className="container-x relative grid items-center gap-12 py-14 lg:grid-cols-2 lg:gap-6 lg:py-24">
         {/* ------------ text side ------------ */}
         <div>
           <p className="inline-flex items-center gap-3 rounded-full bg-white py-1.5 pl-1.5 pr-5 text-[13px] font-semibold shadow-md shadow-black/5">
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-linear-to-br from-flame to-accent text-white">
-              <FaStar aria-hidden="true" className="text-sm" />
-            </span>
+                        <img src="https://res.cloudinary.com/wgix4ofp/image/upload/v1796821924/logo.png.png" alt="" className="h-8 w-8 rounded-full object-contain" />
             Loved by diners across Lagos
           </p>
 
@@ -57,7 +50,7 @@ export default function Hero() {
           <div className="mt-9 flex flex-wrap items-center gap-6">
             <a
               href="#menu"
-              className="inline-flex items-center gap-2.5 rounded-full bg-linear-to-r from-brand to-brand-dark px-8 py-4 text-[15px] font-semibold text-white shadow-xl shadow-brand/30 transition hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2.5 rounded-full bg-cta hover:bg-cta-hover px-8 py-4 text-[15px] font-semibold text-primary-800 shadow-sm transition hover:-translate-y-0.5"
             >
               <FaUtensils aria-hidden="true" /> Explore Menu
             </a>
@@ -69,18 +62,15 @@ export default function Hero() {
             </Link>
           </div>
 
-          <dl className="mt-12 flex flex-wrap gap-y-6">
+                    <dl className="mt-12 grid grid-cols-4 gap-2 sm:gap-6">
             {HERO_STATS.map(({ value, suffix, label }, index) => (
-              <div
-                key={label}
-                className={`pr-6 ${index > 0 ? "border-l border-gray-300/70 pl-6" : ""}`}
-              >
+              <div key={label} className={index > 0 ? "border-l border-gray-300/70 pl-3 sm:pl-6" : ""}>
                 <dt className="sr-only">{label}</dt>
-                <dd className="font-heading text-3xl font-bold">
+                <dd className="font-heading text-2xl font-bold sm:text-3xl">
                   {value}
                   <span className="text-brand">{suffix}</span>
                 </dd>
-                <p aria-hidden="true" className="mt-1 text-[11px] uppercase tracking-widest text-gray-400">
+                <p aria-hidden="true" className="mt-1 text-[10px] uppercase tracking-wider text-gray-400 sm:text-[11px] sm:tracking-widest">
                   {label}
                 </p>
               </div>
@@ -89,7 +79,7 @@ export default function Hero() {
         </div>
 
         {/* ------------ picture side ------------ */}
-        <div className="relative mx-auto flex aspect-square w-full max-w-[34rem] items-center justify-center">
+        <div className="relative mx-auto flex aspect-square w-full max-w-136 items-center justify-center">
           <div className="absolute inset-[4%] rounded-full bg-accent/15" />
           <div className="absolute inset-[9%] overflow-hidden rounded-full bg-[#1d2330] shadow-2xl shadow-black/20 ring-8 ring-white/60">
             <Photo
@@ -117,7 +107,7 @@ export default function Hero() {
           />
           <FloatingCard
             icon={FaStar}
-            iconClass="bg-accent/20 text-accent"
+            iconClass="bg-sky-100 text-sky-700"
             title="4.9/5"
             text="2k+ reviews"
             delay="2s"

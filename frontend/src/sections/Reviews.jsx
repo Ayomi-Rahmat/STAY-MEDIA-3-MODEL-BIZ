@@ -4,6 +4,7 @@ import Photo from "../components/Photo";
 import SectionHeading from "../components/SectionHeading";
 import useContent from "../hooks/useContent";
 import { FALLBACK_PERSON } from "../data/images";
+import { FaChevronLeft, FaChevronRight} from "react-icons/fa6";
 
 // A horizontally scrolling row that "snaps" card by card.
 // How many cards fit (1 on phones, 2 on tablets, 3 on desktop) is worked out from the screen width,
@@ -35,6 +36,11 @@ export default function Reviews() {
     track.scrollTo({ left: index * track.clientWidth, behavior: "smooth" });
   };
 
+    const slide = (direction) => {
+    const track = trackRef.current;
+    track.scrollBy({ left: direction * track.clientWidth, behavior: "smooth" });
+  };
+
   return (
     <section id="reviews" className="scroll-mt-22 bg-white py-20">
       <div className="container-x">
@@ -50,15 +56,15 @@ export default function Reviews() {
         <ul
           ref={trackRef}
           onScroll={measure}
-          className="mt-12 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="mt-12 flex snap-x snap-mandatory gap-6 overflow-x-auto pb-2 scrollbar-none [&::-webkit-scrollbar]:hidden"
         >
           {reviews.map((review) => (
             <li
               key={review.id ?? review.name}
-              className="relative flex shrink-0 basis-full snap-start flex-col rounded-3xl bg-cream p-7 md:basis-[calc((100%_-_1.5rem)/2)] lg:basis-[calc((100%_-_3rem)/3)]"
+              className="relative flex shrink-0 basis-full snap-start flex-col rounded-3xl bg-cream p-7 md:basis-[calc((100%-1.5rem)/2)] lg:basis-[calc((100%-3rem)/3)]"
             >
               <FaQuoteRight aria-hidden="true" className="absolute right-6 top-6 text-3xl text-brand/15" />
-              <p className="flex gap-1 text-sm text-accent" role="img" aria-label="5 out of 5 stars">
+              <p className="flex gap-1 text-sm text-warning" role="img" aria-label="5 out of 5 stars">
                 {Array.from({ length: 5 }, (_, index) => (
                   <FaStar key={index} />
                 ))}
@@ -80,18 +86,28 @@ export default function Reviews() {
           ))}
         </ul>
 
-        {pages > 1 && (
-          <div className="mt-6 flex justify-center gap-2" role="group" aria-label="Choose a review page">
-            {Array.from({ length: pages }, (_, index) => (
-              <button
-                key={index}
-                type="button"
-                onClick={() => goToPage(index)}
-                aria-label={`Go to page ${index + 1}`}
-                aria-current={page === index}
-                className={`h-2.5 rounded-full transition-all ${page === index ? "w-7 bg-brand" : "w-2.5 bg-gray-300"}`}
-              />
-            ))}
+                {reviews.length > 1 && (
+          <div className="mt-6 flex items-center justify-center gap-4">
+            <button type="button" onClick={() => slide(-1)} aria-label="Previous reviews" className="grid h-11 w-11 place-items-center rounded-full border-[1.5px] border-primary-800 text-primary-800 transition hover:bg-primary-100">
+              <FaChevronLeft aria-hidden="true" />
+            </button>
+            {pages > 1 && (
+              <div className="flex gap-2" role="group" aria-label="Choose a review page">
+                {Array.from({ length: pages }, (_, index) => (
+                  <button
+                    key={index}
+                    type="button"
+                    onClick={() => goToPage(index)}
+                    aria-label={`Go to page ${index + 1}`}
+                    aria-current={page === index}
+                    className={`h-2.5 rounded-full transition-all ${page === index ? "w-7 bg-brand" : "w-2.5 bg-gray-300"}`}
+                  />
+                ))}
+              </div>
+            )}
+            <button type="button" onClick={() => slide(1)} aria-label="Next reviews" className="grid h-11 w-11 place-items-center rounded-full border-[1.5px] border-primary-800 text-primary-800 transition hover:bg-primary-100">
+              <FaChevronRight aria-hidden="true" />
+            </button>
           </div>
         )}
       </div>

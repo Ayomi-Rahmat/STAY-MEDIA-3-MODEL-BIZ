@@ -1,10 +1,10 @@
+import { Link } from "react-router-dom";
 import Photo from "../../../components/Photo";
 import SectionHeading from "../../../components/SectionHeading";
 import { IMAGES } from "../../../data/images";
 
-// "Browse by Category": one card per category. Clicking a card filters the menu below.
-// Props come from Home: `menu` (loaded menu data), `activeCategory`, `onSelect`.
-export default function Categories({ menu, activeCategory, onSelect }) {
+// "Browse by Category": one card per category. Clicking a card opens the full menu page on that category (/menu?category=burgers).
+export default function Categories({ menu }) {
   // If the menu failed to load, the Menu section shows the error and a Retry button; hide this one.
   if (menu.error) return null;
 
@@ -36,16 +36,11 @@ export default function Categories({ menu, activeCategory, onSelect }) {
         <ul className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
           {cards
             ? cards.map((card) => {
-                const active = activeCategory === card.id;
                 return (
                   <li key={card.id}>
-                    <button
-                      type="button"
-                      onClick={() => onSelect(card.id)}
-                      aria-pressed={active}
-                      className={`flex h-full w-full flex-col items-center rounded-2xl bg-white px-3 pb-5 pt-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg ${
-                        active ? "ring-2 ring-brand" : "ring-1 ring-transparent"
-                      }`}
+                    <Link
+                      to={card.id === "all" ? "/menu" : `/menu?category=${card.id}`}
+                      className="flex h-full w-full flex-col items-center rounded-2xl bg-white px-3 pb-5 pt-6 shadow-sm ring-1 ring-transparent transition hover:-translate-y-1 hover:shadow-lg hover:ring-brand"
                     >
                       <Photo
                         src={card.image}
@@ -54,7 +49,7 @@ export default function Categories({ menu, activeCategory, onSelect }) {
                       />
                       <span className="mt-4 text-sm font-semibold text-ink">{card.name}</span>
                       <span className="mt-1 text-xs text-gray-400">{card.count} items</span>
-                    </button>
+                    </Link>
                   </li>
                 );
               })

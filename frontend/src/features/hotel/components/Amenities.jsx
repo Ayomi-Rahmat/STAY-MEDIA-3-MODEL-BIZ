@@ -1,5 +1,6 @@
 import {
-  FaBath, FaDoorOpen, FaLaptop, FaLock, FaMugHot, FaMugSaucer, FaSnowflake, FaTv, FaWifi, FaWineBottle,
+  FaBath, FaBellConcierge, FaBottleWater, FaBoxOpen, FaBroom, FaDoorClosed, FaDoorOpen, FaHotTubPerson, FaKey, FaLaptop,
+  FaLock, FaMugHot, FaMugSaucer, FaNewspaper, FaPhoneVolume, FaPlaneArrival, FaShirt, FaSnowflake, FaTv, FaWifi, FaWind, FaWineBottle,
 } from "react-icons/fa6";
 import { AMENITY_LABELS } from "../data/rooms";
 
@@ -15,8 +16,25 @@ const ICONS = {
   safe: FaLock,
   balcony: FaDoorOpen,
   kettle: FaMugSaucer,
-};
 
+  // New amenities
+  iron: FaShirt,
+  firedoors: FaDoorClosed,
+  newspaper: FaNewspaper,
+  workstation: FaLaptop,
+  hairdryer: FaWind,
+  housekeeping: FaBroom,
+  roomservice: FaBellConcierge,
+  bathtub: FaBath,
+  water: FaBottleWater,
+  coffee: FaMugSaucer,
+  wardrobe: FaBoxOpen,
+  keyaccess: FaKey,
+  flattv: FaTv,
+  transfers: FaPlaneArrival,
+  bathrobe: FaHotTubPerson,
+  intercom: FaPhoneVolume,
+};
 // A row of small "chips": icon + label. `limit` shows only the first few (cards), none shows all (pop-up).
 export default function Amenities({ items, limit }) {
   const shown = limit ? items.slice(0, limit) : items;

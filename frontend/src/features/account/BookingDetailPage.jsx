@@ -102,7 +102,7 @@ export default function BookingDetailPage() {
 
         {booking.total > 0 && (
           <section aria-label="Payment" className="mt-6 rounded-2xl bg-sand p-5">
-            <h3 className="text-sm font-bold uppercase tracking-widest text-accent">Payment</h3>
+            <h3 className="text-sm font-bold uppercase tracking-widest text-brand">Payment</h3>
             <Rows rows={[["Total", formatPrice(booking.total)], ["Paid so far", formatPrice(booking.amountPaid)], ["Balance", formatPrice(balance)]]} />
             {booking.paymentStatus === "refund_pending" && (
               <p className="mt-2 text-xs text-gray-500">Your refund is being reviewed. We will contact you about it.</p>

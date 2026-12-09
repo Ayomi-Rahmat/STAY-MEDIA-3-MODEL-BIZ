@@ -1,13 +1,18 @@
 import { FaBullhorn, FaCrown, FaMartiniGlass, FaMusic, FaShieldHalved, FaVolumeHigh } from "react-icons/fa6";
 import SectionHeading from "../../../components/SectionHeading";
+import FacilityStrip from "../../../components/FacilityStrip";
 import useContent from "../../../hooks/useContent";
 
 const ICONS = { music: FaMusic, vip: FaCrown, bar: FaMartiniGlass, party: FaBullhorn, sound: FaVolumeHigh, security: FaShieldHalved };
 
 // PRD 4.4: club facilities + the rules guests should know before they come.
-export default function ClubFacilities() {
+export default function ClubFacilities({ compact = false }) {
   const facilities = useContent("clubFacilities");
   const rules = useContent("clubRules");
+  if (compact) {
+    const items = facilities.slice(0, 3).map(({ icon, title }) => ({ Icon: ICONS[icon] ?? FaMusic, title }));
+    return <FacilityStrip eyebrow="The Experience" title={<>Facilities &amp; <span className="text-brand">Services</span></>} items={items} to="/club/facilities" />;
+  }
   return (
     <section id="facilities" className="scroll-mt-22 bg-cream py-20">
       <div className="container-x">

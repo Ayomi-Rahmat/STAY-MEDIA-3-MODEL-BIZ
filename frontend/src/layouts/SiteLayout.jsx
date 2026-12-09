@@ -5,8 +5,7 @@ import BackToTop from "../components/BackToTop";
 import WhatsAppButton from "../components/WhatsAppButton";
 
 // The frame shared by every public page: skip link, top strip, navbar, content, footer, floating buttons.
-//   onSelectCategory  -> lets the footer filter the restaurant menu (only passed by the Restaurant page)
-export default function SiteLayout({ children, onSelectCategory, extra = null }) {
+export default function SiteLayout({ children, extra = null }) {
   return (
     <>
       {/* Keyboard users press Tab once to jump past the menus straight to the content. */}
@@ -21,7 +20,7 @@ export default function SiteLayout({ children, onSelectCategory, extra = null })
       <main id="main-content" tabIndex={-1} className="outline-none">
         {children}
       </main>
-      <Footer onSelectCategory={onSelectCategory} />
+      <Footer />
       <BackToTop />
       <WhatsAppButton />
       {extra}

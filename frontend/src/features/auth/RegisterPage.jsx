@@ -47,7 +47,7 @@ function RegisterPanel() {
 
 function validate({ name, email, phone, password, agree }) {
   const errors = {};
-  if (name.trim().length < 2) errors.name = "Enter your full name.";
+  if (name.trim().split(/\s+/).filter(Boolean).length < 2) errors.name = "Enter your first and last name.";
   if (!email.trim()) errors.email = "Enter your email address.";
   else if (!isEmail(email)) errors.email = "Enter a valid email address.";
   if (!phone.trim()) errors.phone = "Enter your phone number.";
@@ -90,7 +90,12 @@ export default function Register() {
         phone: `+234${normalizePhone(form.phone)}`,
         password: form.password,
       });
-      login(data); // registering also logs the customer in
+      if (data.needsVerification) {
+        // Real backend: the customer must verify their e-mail before they can log in.
+        navigate("/login", { replace: true, state: { from: location.state?.from, message: "Account created. Check your email and click the verification link, then log in." } });
+        return;
+      }
+      login(data); // mock mode: registering also logs the customer in
       navigate(location.state?.from ?? "/", { replace: true });
     } catch (error) {
       setServerError(error.message ?? "Something went wrong. Please try again.");

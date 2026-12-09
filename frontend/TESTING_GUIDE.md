@@ -69,3 +69,10 @@ Mock data lives in the browser (localStorage). To start fresh: open **/dev/email
 - Things to try: confirm booking `BKG-3310` as admin, then log in as `demo@sarab.test` and see the notification; record a desk payment on `HTL-2110`; block a room's dates under Hotel > Room availability and search those dates on the Hotel page; add a menu item and find it on the Restaurant page; edit the phone under Site info and see it in the top bar; deactivate a customer and try to log in as them.
 - Everything you change is saved in this browser only. **Reset test data** (admin top bar) puts the sample data back.
 - Registering a new account creates an empty customer (no bookings), as it will in real life.
+
+## 6. Admin pages added in v14
+- Separate booking pages: **Restaurant > Table reservations** (`/admin/restaurant-bookings`), **Hotel > Room bookings** (`/admin/hotel-bookings`), **Club > Club reservations** (`/admin/club-bookings`). `/admin/bookings` still shows all.
+- **+ New booking** (on any of those pages): book for a walk-in or phone customer. Try a blocked room date (Executive Room, 25-27 December) and a customer email that already exists.
+- Open a booking and use **Delete this booking record**. A booking with payments (e.g. `CLB-5120`) refuses.
+- **Customers > + Add customer**; click a name to open the customer's own page (`/admin/customers/<id>`). Customers with bookings can't be deleted, only deactivated.
+- Detail pages: click a dish name (`/admin/menu/<id>`), a room name (`/admin/rooms/<id>`) or an event title (`/admin/events/<id>`) in the lists.

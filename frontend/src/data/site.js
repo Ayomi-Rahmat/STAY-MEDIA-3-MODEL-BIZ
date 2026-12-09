@@ -30,13 +30,14 @@ export const SITE = {
 
 // The three businesses. The homepage cards, navbar and footer all read from this list.
 // `path` is the page address; add a new unit here and it appears everywhere.
+
 export const UNITS = [
   {
     id: "restaurant",
     name: "Restaurant",
     path: "/restaurant",
     blurb: "Fresh, flavour-packed dishes served fast and friendly. Browse the menu and reserve your table online.",
-    points: ["Full food & drinks menu", "Online table reservation", "Open Wednesday to Sunday"],
+    image: "https://res.cloudinary.com/wgix4ofp/image/upload/v1796821299/home-restaurant.jpg.jpg",
     cta: "Explore & Reserve",
   },
   {
@@ -44,7 +45,7 @@ export const UNITS = [
     name: "Hotel",
     path: "/hotel",
     blurb: "Comfortable rooms and warm hospitality. See room categories, facilities and book your stay.",
-    points: ["Room categories & photos", "Facilities & services", "Online room booking"],
+    image: "https://res.cloudinary.com/wgix4ofp/image/upload/v1796821293/home-hotel.jpg.jpg",
     cta: "View Rooms",
   },
   {
@@ -52,10 +53,11 @@ export const UNITS = [
     name: "Club",
     path: "/club",
     blurb: "Music, drinks and unforgettable nights. Discover the venue, upcoming events and table reservations.",
-    points: ["Events & entertainment", "Facilities & services", "Table reservation enquiries"],
+    image: "https://res.cloudinary.com/wgix4ofp/image/upload/v1796821301/home-club.jpg.jpg",
     cta: "Plan Your Night",
   },
 ];
+
 
 export const HERO_STATS = [
   { value: "850", suffix: "+", label: "Happy Customers" },

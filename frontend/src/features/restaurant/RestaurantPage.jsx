@@ -1,8 +1,7 @@
-import { useCallback, useState } from "react";
 import SiteLayout from "../../layouts/SiteLayout";
 import Hero from "./sections/Hero";
 import Ticker from "./sections/Ticker";
-import Categories from "./sections/Categories";
+// import Categories from "./sections/Categories";
 import Menu from "./sections/Menu";
 import Facilities from "./sections/Facilities";
 import Gallery from "./sections/Gallery";
@@ -16,23 +15,12 @@ import useMenu from "./hooks/useMenu";
 
 // The Restaurant page (/restaurant): overview, menu, facilities & services, hours, reviews, reservation.
 // "Our story" and the history live on the About page; contact details and the enquiry form on the Contact page.
-//
-// This page owns the things that TWO sections need to share (React calls this "lifting state up"):
-//   - the loaded menu     -> used by Categories, Menu
-//   - the chosen category -> set by Categories / Footer, read by Menu
+// The full menu lives on its own page (/menu); here we only show categories and a short preview.
 export default function Restaurant() {
   const menu = useMenu();
-  const [category, setCategory] = useState("all");
-
-  const scrollTo = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-  // Pick a category, then glide down to the menu.
-  const selectCategory = useCallback((id) => {
-    setCategory(id);
-    scrollTo("menu");
-  }, []);
 
   return (
-    <SiteLayout onSelectCategory={selectCategory}>
+    <SiteLayout>
       <Seo
         title="Restaurant"
         path="/restaurant"
@@ -52,15 +40,15 @@ export default function Restaurant() {
       />
       <Hero />
       <Ticker />
-      <Categories menu={menu} activeCategory={category} onSelect={selectCategory} />
-      <Menu menu={menu} category={category} onCategoryChange={setCategory} onReserve={() => scrollTo("reservation")} />
-      <Facilities />
+      {/* <Categories menu={menu} /> */}
+      <Menu menu={menu} />
+      <Facilities compact />
       <Gallery />
       <OpeningHours />
       <Reviews />
       <Reservation />
       <ContactCta
-        subject="general"
+        unit="restaurant"
         title="Have a question about the restaurant?"
         text="Ask about the menu, allergies, events or anything else. We'll get back to you."
       />

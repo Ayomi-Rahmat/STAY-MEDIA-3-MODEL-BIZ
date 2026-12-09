@@ -3,6 +3,7 @@ import {
   FaPersonWalkingWithCane, FaSnowflake, FaTree, FaUsersLine, FaWifi, FaDoorClosed,
 } from "react-icons/fa6";
 import SectionHeading from "../../../components/SectionHeading";
+import FacilityStrip from "../../../components/FacilityStrip";
 import useContent from "../../../hooks/useContent";
 
 // The data (src/data/content.js) names an icon with a short word; this table turns the word into the real icon.
@@ -48,9 +49,14 @@ function Group({ title, items, id }) {
 }
 
 // PRD 4.2: "Restaurant facilities" and "Available services".
-export default function Facilities() {
+// compact = the short strip on the Restaurant page; otherwise the full list (own page: /restaurant/facilities).
+export default function Facilities({ compact = false }) {
   const facilities = useContent("restaurantFacilities");
   const services = useContent("restaurantServices");
+  if (compact) {
+    const items = [...facilities, ...services].slice(0, 3).map(({ icon, title }) => ({ Icon: ICONS[icon] ?? FaBellConcierge, title }));
+    return <FacilityStrip eyebrow="Comfort & Care" title={<>Facilities &amp; <span className="text-brand">Services</span></>} items={items} to="/restaurant/facilities" />;
+  }
   return (
     <section id="facilities" className="scroll-mt-22 bg-cream py-20">
       <div className="container-x">

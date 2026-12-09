@@ -7,7 +7,7 @@ import { SITE } from "../data/site";
 const FEATURES = [
   {
     icon: FaLeaf,
-    tone: "bg-brand/10 text-brand",
+    tone: "bg-cta text-primary-800/10 text-brand",
     title: "100% Fresh Ingredients",
     text: "We source locally and sustainably. Every ingredient is hand-picked daily for maximum freshness.",
   },
@@ -36,7 +36,7 @@ export default function About() {
             alt={`Inside the ${SITE.name} restaurant`}
             className="aspect-[4/4.3] w-full rounded-3xl object-cover shadow-2xl shadow-black/15"
           />
-          <div className="absolute -left-3 top-10 rounded-2xl bg-brand px-6 py-5 text-center text-white shadow-xl shadow-brand/30 sm:-left-5">
+          <div className="absolute -left-3 top-10 rounded-2xl bg-cta text-primary-800 px-6 py-5 text-center text-white shadow-xl shadow-brand/30 sm:-left-5">
             <p className="font-heading text-4xl font-bold leading-none">12+</p>
             <p className="mt-2 text-xs leading-tight">
               Years of

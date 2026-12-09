@@ -5,7 +5,7 @@ import AuthCardLayout from "../../layouts/AuthCardLayout";
 import Input from "../../components/Input";
 import Button from "../../components/Button";
 import Alert from "../../components/Alert";
-import { authApi } from "../../services/api";
+import { authApi, IS_MOCK } from "../../services/api";
 import { isEmail } from "../../utils/validators";
 
 export default function ForgotPassword() {
@@ -14,6 +14,7 @@ export default function ForgotPassword() {
   const [error, setError] = useState("");
   const [serverError, setServerError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [sent, setSent] = useState(false);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -26,8 +27,14 @@ export default function ForgotPassword() {
     setLoading(true);
     try {
       await authApi.forgotPassword({ email: email.trim() });
-      // Carry the email to the next screen through router state (not the URL).
-      navigate("/verify-otp", { state: { email: email.trim() } });
+      if (IS_MOCK) {
+        // Carry the email to the next screen through router state (not the URL).
+        navigate("/verify-otp", { state: { email: email.trim() } });
+      } else {
+        // Real backend sends a reset LINK by e-mail (no code screen).
+        setServerError("");
+        setSent(true);
+      }
     } catch (err) {
       setServerError(err.message ?? "Something went wrong. Please try again.");
     } finally {
@@ -39,10 +46,11 @@ export default function ForgotPassword() {
     <AuthCardLayout
       icon={FiLock}
       title="Forgot Password"
-      subtitle="Enter your email address and we'll send you a 4-digit code to reset your password."
+      subtitle={IS_MOCK ? "Enter your email address and we'll send you a 4-digit code to reset your password." : "Enter your email address and we'll send you a link to reset your password."}
     >
       <form onSubmit={handleSubmit} noValidate className="space-y-5">
         <Alert type="error">{serverError}</Alert>
+        <Alert type="success">{sent ? "If an account exists with this email, a password reset link will be sent. Check your inbox." : ""}</Alert>
         <Input
           label="Email Address"
           type="email"
@@ -57,7 +65,7 @@ export default function ForgotPassword() {
           error={error}
         />
         <Button type="submit" loading={loading}>
-          {loading ? "Sending..." : "Send OTP"}
+          {loading ? "Sending..." : IS_MOCK ? "Send OTP" : "Send reset link"}
         </Button>
       </form>
 

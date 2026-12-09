@@ -1,10 +1,11 @@
-import { FaBed, FaCircleCheck, FaRulerCombined, FaUsers } from "react-icons/fa6";
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { FaCircleCheck } from "react-icons/fa6";
 import Photo from "../../../components/Photo";
 import { FALLBACK_ROOM } from "../../../data/images";
 import SectionHeading from "../../../components/SectionHeading";
 import Button from "../../../components/Button";
 import Alert from "../../../components/Alert";
-import Amenities from "../components/Amenities";
 import { formatPrice } from "../../../utils/format";
 
 const REASONS = {
@@ -12,7 +13,7 @@ const REASONS = {
   sold_out: "Sold out for these dates",
 };
 
-function RoomCard({ room, status, nights, onDetails, onBook }) {
+function RoomCard({ room, status, nights, onBook }) {
   const unavailable = status && !status.available;
   return (
     <article className={`flex flex-col overflow-hidden rounded-3xl bg-white shadow-sm transition hover:shadow-xl ${unavailable ? "opacity-75" : ""}`}>
@@ -33,15 +34,10 @@ function RoomCard({ room, status, nights, onDetails, onBook }) {
       </div>
       <div className="flex flex-1 flex-col p-5">
         <h3 className="font-heading text-xl font-bold">{room.name}</h3>
-        <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-gray-500">
-          <li className="inline-flex items-center gap-1.5"><FaBed aria-hidden="true" className="text-brand" /> {room.bed}</li>
-          <li className="inline-flex items-center gap-1.5"><FaUsers aria-hidden="true" className="text-brand" /> Up to {room.maxGuests}</li>
-          <li className="inline-flex items-center gap-1.5"><FaRulerCombined aria-hidden="true" className="text-brand" /> {room.sizeSqm} m²</li>
-        </ul>
-        <p className="mt-3 text-sm leading-relaxed text-gray-500">{room.description}</p>
-        <div className="mt-4">
-          <Amenities items={room.amenities} limit={4} />
-        </div>
+        
+        <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-gray-500">
+          {room.description}
+        </p>
         <div className="mt-auto pt-5">
           <p className="flex items-baseline gap-1">
             <span className="font-heading text-2xl font-bold text-brand">{formatPrice(room.pricePerNight)}</span>
@@ -53,9 +49,9 @@ function RoomCard({ room, status, nights, onDetails, onBook }) {
             </p>
           )}
           <div className="mt-4 flex gap-3">
-            <Button variant="outline" fullWidth={false} className="flex-1 rounded-full" onClick={() => onDetails(room)} aria-label={`View details for ${room.name}`}>
+            <Link to={`/hotel/rooms/${room.id}`} className="inline-flex flex-1 items-center justify-center rounded-full border-[1.5px] border-primary-800 px-6 py-3.5 text-sm font-semibold text-primary-800 transition hover:bg-primary-100" aria-label={`View details for ${room.name}`}>
               View Details
-            </Button>
+            </Link>
             <Button fullWidth={false} className="flex-1 rounded-full" disabled={unavailable} onClick={() => onBook(room)} aria-label={`Book ${room.name}`}>
               Book Now
             </Button>
@@ -68,8 +64,10 @@ function RoomCard({ room, status, nights, onDetails, onBook }) {
 
 // PRD 4.3: room categories, descriptions, images, availability.
 //   availability = null (not checked yet) or { nights, rooms: [{ id, available, reason, totalPrice }] }
-export default function Rooms({ rooms, loading, error, onRetry, availability, onDetails, onBook }) {
+export default function Rooms({ rooms, loading, error, onRetry, availability, onBook }) {
   const statusOf = (id) => availability?.rooms.find((entry) => entry.id === id);
+    const [showAll, setShowAll] = useState(false);
+  const visible = showAll || availability ? rooms : rooms.slice(0, 2);
 
   return (
     <section id="rooms" className="scroll-mt-22 bg-white py-20">
@@ -100,18 +98,31 @@ export default function Rooms({ rooms, loading, error, onRetry, availability, on
         )}
 
         {!loading && !error && (
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {rooms.map((room) => (
-              <RoomCard
-                key={room.id}
-                room={room}
-                status={statusOf(room.id)}
-                nights={availability?.nights}
-                onDetails={onDetails}
-                onBook={onBook}
-              />
-            ))}
-          </div>
+          <>
+  <div className={`mt-12 grid gap-6 sm:grid-cols-2 ${visible.length > 2 ? "lg:grid-cols-3" : ""}`}>
+    {visible.map((room) => (
+      <RoomCard
+        key={room.id}
+        room={room}
+        status={statusOf(room.id)}
+        nights={availability?.nights}
+        onBook={onBook}
+      />
+    ))}
+  </div>
+
+  {!showAll && !availability && rooms.length > 2 && (
+    <div className="mt-10 text-center">
+      <button
+        type="button"
+        onClick={() => setShowAll(true)}
+        className="rounded-full border-[1.5px] border-primary-800 px-7 py-3 text-sm font-semibold text-primary-800 transition hover:bg-primary-100"
+      >
+        View all rooms ({rooms.length})
+      </button>
+    </div>
+  )}
+</>
         )}
       </div>
     </section>

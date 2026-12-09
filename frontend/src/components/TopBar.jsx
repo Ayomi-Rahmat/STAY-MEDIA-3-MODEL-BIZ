@@ -11,7 +11,7 @@ const SOCIALS = [
 // The thin dark strip above the navbar. Hidden on phones to save space.
 export default function TopBar() {
   return (
-    <div className="hidden bg-[#141414] text-[13px] text-gray-300 md:block">
+    <div className="hidden print:hidden bg-primary-900 text-[13px] text-gray-300 md:block">
       <div className="container-x flex items-center justify-between py-2.5">
         <ul className="flex items-center gap-6">
           <li className="flex items-center gap-2">

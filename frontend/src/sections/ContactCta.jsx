@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom";
 import { FaEnvelope } from "react-icons/fa6";
 
-// A short call-to-action band that sends people to the Contact page.
-// `subject` pre-selects the subject there: general | reservation | accommodation | event
+// A short call-to-action band that sends people to an enquiry form.
+// `unit` (restaurant | hotel | club) sends people to that business's own enquiry form; without it, to the general Contact page.
 export default function ContactCta({
-  subject = "general",
+  unit,
   title = "Have a question?",
   text = "Send us a message and we'll get back to you.",
 }) {
@@ -17,10 +17,10 @@ export default function ContactCta({
             <p className="mt-1.5 text-sm text-white/70">{text}</p>
           </div>
           <Link
-            to={`/contact?subject=${subject}`}
-            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-brand px-8 py-3.5 text-sm font-bold transition hover:-translate-y-0.5"
+            to={unit ? `/${unit}/enquiry` : "/contact"}
+            className="inline-flex shrink-0 items-center gap-2 rounded-full bg-cta text-primary-800 hover:bg-cta-hover px-8 py-3.5 text-sm font-bold transition hover:-translate-y-0.5"
           >
-            <FaEnvelope aria-hidden="true" /> Contact Us
+            <FaEnvelope aria-hidden="true" /> {unit ? "Send an enquiry" : "Contact Us"}
           </Link>
         </div>
       </div>

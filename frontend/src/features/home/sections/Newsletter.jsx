@@ -36,10 +36,10 @@ export default function Newsletter() {
     <section
       id="newsletter"
       className="scroll-mt-22 py-20 text-center text-white"
-      style={{ backgroundImage: `${CIRCLES}, linear-gradient(135deg, #e8271c 0%, #b81209 55%, #8f0000 100%)` }}
+      style={{ backgroundImage: `${CIRCLES}, linear-gradient(135deg, #143642 0%, #0b1f26 100%)` }}
     >
       <div className="container-x">
-        <p className="font-script text-2xl text-white/90">Stay Connected</p>
+        <p className="font-heading italic text-2xl text-white/90">Stay Connected</p>
         <h2 className="mt-1 font-heading text-3xl font-semibold sm:text-4xl">
           Subscribe &amp; Get Exclusive <span className="text-accent">Deals</span>
         </h2>

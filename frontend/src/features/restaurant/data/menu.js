@@ -16,13 +16,15 @@ import { IMAGES } from "../../../data/images";
 export const MENU_DATA = {
   totalItems: 99,
   categories: [
-    { id: "burgers", name: "Burgers", pill: "Burgers", count: 24, image: IMAGES.menuSmashBurger },
-    { id: "pizza", name: "Pizza", pill: "Pizza", count: 18, image: IMAGES.menuMargherita },
-    { id: "chicken", name: "Fried Chicken", pill: "Chicken", count: 15, image: IMAGES.menuNashville },
-    { id: "wraps", name: "Wraps", pill: "Wraps", count: 12, image: IMAGES.menuFajita },
-    { id: "desserts", name: "Desserts", pill: "Desserts", count: 20, image: IMAGES.menuLavaCake },
-    { id: "fastfood", name: "Fast Food", pill: "Fast Food", count: 16, image: IMAGES.menuFastFood },
-    { id: "pasta", name: "Pasta", pill: "Pasta", count: 10, image: IMAGES.menuTrufflePasta, hidden: true },
+    { id: "burgers", name: "Burgers", pill: "Burgers", count: 24, image: "https://res.cloudinary.com/wgix4ofp/image/upload/v1796821116/gallery-burger.jpg.jpg" },
+    { id: "pizza", name: "Pizza", pill: "Pizza", count: 18, image: "https://res.cloudinary.com/wgix4ofp/image/upload/v1796821087/menu-margherita.jpg.jpg",
+
+    },
+    { id: "chicken", name: "Fried Chicken", pill: "Chicken", count: 15, image: "https://res.cloudinary.com/wgix4ofp/image/upload/v1796821085/menu-nashville.jpg.jpg" },
+    { id: "wraps", name: "Wraps", pill: "Wraps", count: 12, image: "https://res.cloudinary.com/wgix4ofp/image/upload/v1796821263/menu-fajita.jpg.jpg" },
+    { id: "desserts", name: "Desserts", pill: "Desserts", count: 20, image: "https://res.cloudinary.com/wgix4ofp/image/upload/v1796821256/menu-lava-cake.jpg.jpg" },
+    { id: "fastfood", name: "Fast Food", pill: "Fast Food", count: 16, image: "https://res.cloudinary.com/wgix4ofp/image/upload/v1796821261/menu-fast-food.jpg.jpg" },
+    { id: "pasta", name: "Pasta", pill: "Pasta", count: 10, image: "https://res.cloudinary.com/wgix4ofp/image/upload/v1796821254/menu-truffle-pasta.jpg.jpg", hidden: true },
   ],
   items: [
     {

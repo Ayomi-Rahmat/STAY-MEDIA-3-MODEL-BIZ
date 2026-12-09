@@ -1,5 +1,5 @@
-import { createContext, useCallback, useContext, useMemo, useState } from "react";
-import { authApi, TOKEN_KEY } from "../services/api";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { authApi, IS_MOCK, TOKEN_KEY } from "../services/api";
 
 /*
   AuthContext = a shared "who is logged in?" board that any page can read.
@@ -25,7 +25,8 @@ export function AuthProvider({ children }) {
   // Called after a successful login/register. `data` = { token, user } from the API.
   const login = useCallback((data) => {
     try {
-      localStorage.setItem(TOKEN_KEY, data.token);
+      // Mock mode has a fake token; the real backend uses a session cookie, so there is no token to keep.
+      if (data.token) localStorage.setItem(TOKEN_KEY, data.token);
       localStorage.setItem(USER_KEY, JSON.stringify(data.user));
     } catch {
       // storage blocked: user stays logged in for this tab only
@@ -59,6 +60,29 @@ export function AuthProvider({ children }) {
       }
       return next;
     });
+  }, []);
+
+  // Real backend: the session cookie is the truth. On load, ask me.php who we are, and log out locally if the session died.
+  useEffect(() => {
+    if (IS_MOCK) return undefined;
+    let active = true;
+    const clearLocal = () => {
+      try {
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(USER_KEY);
+      } catch {
+        // ignore
+      }
+      setUser(null);
+    };
+    if (readStoredUser()) {
+      authApi.me().then((data) => active && data.user && setUser(data.user)).catch((error) => active && error.status === 401 && clearLocal());
+    }
+    window.addEventListener("auth:unauthorized", clearLocal);
+    return () => {
+      active = false;
+      window.removeEventListener("auth:unauthorized", clearLocal);
+    };
   }, []);
 
   const value = useMemo(

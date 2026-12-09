@@ -9,15 +9,38 @@ import { GALLERY } from "../features/restaurant/data/content";
 */
 
 // Photos for the site-wide Gallery page (/gallery): all three businesses.
-// Hotel and club photos are placeholders until the client supplies real ones (src: null shows the placeholder).
+// Add a photo = drop the file into public/images/gallery/ and add one line here (file name + a short description).
+// Until a file exists, a placeholder shows instead, so nothing looks broken.
+const photos = (unit, items) => items.map(([file, alt]) => ({ unit, src: `/images/gallery/${file}`, alt }));
+
 export const GALLERY_ALL = [
   ...GALLERY.map((photo) => ({ ...photo, unit: "restaurant" })),
-  { unit: "hotel", src: null, alt: "Hotel room (photo coming soon)" },
-  { unit: "hotel", src: null, alt: "Hotel reception (photo coming soon)" },
-  { unit: "hotel", src: null, alt: "Hotel breakfast area (photo coming soon)" },
-  { unit: "club", src: null, alt: "Club dance floor (photo coming soon)" },
-  { unit: "club", src: null, alt: "Club bar and lounge (photo coming soon)" },
-  { unit: "club", src: null, alt: "Club VIP area (photo coming soon)" },
+  ...photos("restaurant", [
+    ["restaurant-dining-room.jpg", "The main dining room"],
+    ["restaurant-kitchen.jpg", "Chefs at work in the kitchen"],
+    ["restaurant-terrace.jpg", "The outdoor terrace"],
+    ["restaurant-grill.jpg", "Grilled specials"],
+  ]),
+  ...photos("hotel", [
+    ["hotel-room-1.jpg", "Standard room"],
+    ["hotel-room-2.jpg", "Deluxe room"],
+    ["hotel-room-3.jpg", "Executive suite"],
+    ["hotel-bathroom.jpg", "Room bathroom"],
+    ["hotel-reception.jpg", "Reception and lobby"],
+    ["hotel-breakfast.jpg", "Breakfast area"],
+    ["hotel-pool.jpg", "The pool"],
+    ["hotel-exterior.jpg", "The hotel at dusk"],
+  ]),
+  ...photos("club", [
+    ["club-dance-floor.jpg", "The dance floor"],
+    ["club-bar.jpg", "The main bar"],
+    ["club-vip.jpg", "VIP lounge"],
+    ["club-dj.jpg", "Resident DJ"],
+    ["club-crowd.jpg", "A full house on Friday night"],
+    ["club-lights.jpg", "Stage and lighting"],
+    ["club-bottle-service.jpg", "Bottle service"],
+    ["club-entrance.jpg", "The club entrance"],
+  ]),
 ];
 
 export const TIMELINE = [
@@ -54,20 +77,26 @@ export const REVIEWS = [
   {
     name: "Cameron Fox",
     role: "Food Blogger",
-    image: IMAGES.avatar1,
+    image: "https://res.cloudinary.com/wgix4ofp/image/upload/v1796821178/avatar-2.jpg.jpg",
     text: `Booked a table for the family and the food arrived hot and fresh. Portions are generous. ${SITE.name} has become my go-to comfort food spot without question.`,
   },
   {
     name: "Priya Sharma",
     role: "Food Enthusiast",
-    image: IMAGES.avatar2,
+    image: "https://res.cloudinary.com/wgix4ofp/image/upload/v1796821240/avatar-3.jpg.jpg",
     text: "The truffle pasta blew my mind. I didn't expect that quality from such a relaxed spot. Great ambiance, super friendly staff. Highly recommended!",
   },
   {
     name: "David Park",
     role: "Corporate Client",
-    image: IMAGES.avatar3,
+    image: "https://res.cloudinary.com/wgix4ofp/image/upload/v1796821185/avatar-1.jpg.jpg",
     text: "Catered our office party of 50 people and everything was flawless. Fresh, delicious, on time and well presented. Nashville chicken was the absolute star!",
+  },
+    {
+    name: "Adaeze Okafor",
+    role: "Weekend guest",
+    image: "https://res.cloudinary.com/wgix4ofp/image/upload/v1796821240/avatar-3.jpg.jpg",
+    text: "Dinner, a room upstairs and the club night after. Everything was easy to book and the staff were lovely.",
   },
 ];
 

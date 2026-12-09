@@ -10,7 +10,7 @@ export default function WhatsAppButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"
-      className="fixed bottom-6 left-6 z-40 grid h-12 w-12 place-items-center rounded-full bg-[#25d366] text-2xl text-white shadow-xl shadow-black/25 transition hover:-translate-y-1 hover:scale-105"
+      className="print:hidden fixed bottom-6 left-6 z-40 grid h-12 w-12 place-items-center rounded-full bg-[#25d366] text-2xl text-white shadow-xl shadow-black/25 transition hover:-translate-y-1 hover:scale-105"
     >
       <FaWhatsapp aria-hidden="true" />
     </a>

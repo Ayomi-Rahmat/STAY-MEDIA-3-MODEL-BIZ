@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import SiteLayout from "../../layouts/SiteLayout";
 import Seo from "../../components/Seo";
 import ContactCta from "../../sections/ContactCta";
@@ -10,7 +11,6 @@ import AvailabilitySearch from "./sections/AvailabilitySearch";
 import Rooms from "./sections/Rooms";
 import HotelFacilities from "./sections/HotelFacilities";
 import HotelBooking from "./sections/HotelBooking";
-import RoomModal from "./components/RoomModal";
 import Photo from "../../components/Photo";
 
 const scrollToId = (id) => {
@@ -26,9 +26,15 @@ export default function HotelPage() {
   const [availability, setAvailability] = useState(null);
   const [checking, setChecking] = useState(false);
   const [searchError, setSearchError] = useState("");
-  const [hint, setHint] = useState("");
+  // /hotel?room=ID comes from a room's own page: we ask for dates first, then jump to the booking form for that room.
+  const [params] = useSearchParams();
+  const wantedRoom = params.get("room");
+  const [hint, setHint] = useState(wantedRoom ? "Choose your check-in and check-out dates, then we will take you to the booking form for your room." : "");
   const [selectedId, setSelectedId] = useState(null);
-  const [detailsRoom, setDetailsRoom] = useState(null);
+
+  useEffect(() => {
+    if (wantedRoom) scrollToId("availability");
+  }, [wantedRoom]);
 
   const selectedRoom = rooms.find((room) => room.id === selectedId) ?? null;
 
@@ -46,7 +52,14 @@ export default function HotelPage() {
     try {
       const data = await hotelApi.checkAvailability({ checkIn: current.checkIn, checkOut: current.checkOut, guests: current.guests });
       setAvailability(data);
-      scrollToId("rooms");
+      const wanted = wantedRoom && data.rooms.find((entry) => String(entry.id) === String(wantedRoom));
+      if (wanted?.available) {
+        setSelectedId(wanted.id);
+        scrollToId("booking");
+      } else {
+        if (wanted) setHint("That room is not available for these dates or this many guests. Please pick another room.");
+        scrollToId("rooms");
+      }
     } catch (err) {
       setSearchError(err.fieldErrors?.checkOut ?? err.message ?? "Could not check availability. Please try again.");
     } finally {
@@ -92,27 +105,39 @@ export default function HotelPage() {
           address: { "@type": "PostalAddress", streetAddress: SITE.address, addressLocality: "Lagos", addressCountry: "NG" },
         }}
       />
-            <div className="relative bg-night text-white">
-        <Photo src="/images/hotel-hero.jpg" alt="" loading="eager" className="absolute inset-0 h-full w-full object-cover" />
-        <div aria-hidden="true" className="absolute inset-0 bg-night/60" />
-        <div className="relative">
-          <HotelHero />
-          <AvailabilitySearch stay={stay} onChange={updateStay} onSearch={search} loading={checking} error={searchError} hint={hint} />
-        </div>
-      </div>
+      <div className="relative bg-night text-white">
+  <Photo
+    src="https://res.cloudinary.com/wgix4ofp/image/upload/v1796821283/hotel-hero.jpg.jpg"
+    alt=""
+    loading="eager"
+    className="absolute inset-0 h-full w-full object-cover"
+  />
+
+  <div aria-hidden="true" className="absolute inset-0 bg-night/60" />
+
+  <div className="relative">
+    <HotelHero />
+    <AvailabilitySearch
+      stay={stay}
+      onChange={updateStay}
+      onSearch={search}
+      loading={checking}
+      error={searchError}
+      hint={hint}
+    />
+  </div>
+</div>
       <Rooms
         rooms={rooms}
         loading={loading}
         error={error}
         onRetry={retry}
         availability={availability}
-        onDetails={setDetailsRoom}
         onBook={book}
       />
-      <HotelFacilities />
+      <HotelFacilities compact />
       <HotelBooking key={selectedId ?? "none"} room={selectedRoom} stay={stay} onChangeRoom={changeRoom} />
-      <ContactCta subject="accommodation" title="Questions about a stay? Send an accommodation enquiry" text="Group bookings, long stays or special requests - we'll get back to you." />
-      {detailsRoom && <RoomModal room={detailsRoom} onClose={() => setDetailsRoom(null)} onBook={book} />}
+      <ContactCta unit="hotel" title="Questions about a stay? Send an accommodation enquiry" text="Group bookings, long stays or special requests - we'll get back to you." />
     </SiteLayout>
   );
 }

@@ -93,6 +93,15 @@ Success `200`: `{ "success": true, "message": "Logged out.", "data": {} }`
 
 ---
 
+## Open questions for the backend developer
+
+1. Token style: a JWT, or a random string stored in the database? (Either works with this contract.)
+   If you prefer PHP **sessions/cookies**, tell us - the frontend change is small.
+2. Can you email the 4-digit code from the first version, or should we plan for a delay?
+3. Final route names, if you want anything other than `/api/auth/...`.
+
+---
+
 # Restaurant homepage endpoints
 
 Same conventions as above (`{success,message,data}` / `{success:false,message,errors}`). These need no login
@@ -323,6 +332,12 @@ Hiding the pages in the browser is NOT security. Check the role on the server fo
 | `POST /api/admin/bookings/{ref}/payments` | `{ amount, method: "cash"\|"bank transfer"\|"pos" }` desk payment. `422` if amount <= 0 or > balance. Updates amountPaid / paymentStatus, confirms a pending booking |
 | `POST /api/admin/bookings/{ref}/refund` | marks `paymentStatus: "refunded"` |
 | `GET /api/admin/payments?status=&unit=&q=&from=&to=` | `{ payments: [...] }` incl. failed attempts |
+| `POST /api/admin/bookings` | staff create a booking for a customer (walk-in / phone). Body: `{ unit, customerId` OR `name,email,phone, guests, status: "confirmed"\|"pending", requests, amountReceived?, method?` + restaurant: `date, time, seating` / hotel: `roomId, checkIn, checkOut` / club: `eventId, tableType }`. Same rules as public booking (availability, room/table capacity) -> `422` with `errors{}`, `409` if the room is not available. Total is calculated by the server. Creates the customer when `customerId` is absent (email must be unique). Returns `{ booking }` and notifies the customer |
+| `DELETE /api/admin/bookings/{ref}` | only when no money was taken (`amountPaid` is 0 or the booking was refunded); otherwise `409` (cancel and refund instead) |
+| `GET /api/admin/bookings` also accepts `roomId=` and `eventId=` | used by the room and event detail pages |
+| `GET /api/admin/content/{name}/{id}` | one record -> `{ item }` (`404` if missing) |
+| `POST /api/admin/customers` | `{ name, email, phone }` -> `{ customer }`; `422` if the email exists |
+| `DELETE /api/admin/customers/{id}` | `409` if the customer has any bookings (deactivate instead) |
 | `GET /api/admin/customers?q=` | `{ customers: [{ id,name,email,phone,active,createdAt,bookingCount,totalSpent }] }` |
 | `GET /api/admin/customers/{id}` / `PUT` | `{ customer, bookings }` / body `{ name, phone, active }`. `active:false` must block login (`403`) |
 | `GET /api/admin/content/{name}` | `{ items }` incl. hidden ones |

@@ -13,7 +13,7 @@ const FEATURES = [
   },
   {
     icon: FaAward,
-    tone: "bg-accent/15 text-accent",
+    tone: "bg-sky-100 text-sky-700",
     title: "Award-Winning Recipes",
     text: "Our signature recipes have won national culinary awards 5 years in a row.",
   },
@@ -53,7 +53,7 @@ export default function About() {
 
         {/* words */}
         <div>
-          <p className="font-script text-2xl text-brand">Our Story</p>
+          <p className="font-heading italic text-2xl text-brand">Our Story</p>
           <h2 className="mt-1 font-heading text-4xl font-bold leading-tight sm:text-[2.6rem]">
             We Invite You to
             <br />
@@ -83,7 +83,7 @@ export default function About() {
 
           <Link
             to="/menu"
-            className="mt-9 inline-flex items-center gap-2.5 rounded-full bg-linear-to-r from-brand to-brand-dark px-8 py-4 text-[15px] font-semibold text-white shadow-xl shadow-brand/30 transition hover:-translate-y-0.5"
+            className="mt-9 inline-flex items-center gap-2.5 rounded-full bg-cta hover:bg-cta-hover px-8 py-4 text-[15px] font-semibold text-primary-800 shadow-sm transition hover:-translate-y-0.5"
           >
             <FaBookOpen aria-hidden="true" /> View Full Menu
           </Link>

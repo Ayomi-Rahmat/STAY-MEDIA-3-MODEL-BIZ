@@ -49,6 +49,14 @@ const Register = lazy(() => import("./features/auth/RegisterPage"));
 const ForgotPassword = lazy(() => import("./features/auth/ForgotPasswordPage"));
 const VerifyOtp = lazy(() => import("./features/auth/VerifyOtpPage"));
 const ResetPassword = lazy(() => import("./features/auth/ResetPasswordPage"));
+const MenuPage = lazy(() => import("./features/restaurant/MenuPage"));
+const MenuItemPage = lazy(() => import("./features/restaurant/MenuItemPage"));
+const RoomPage = lazy(() => import("./features/hotel/RoomPage"));
+const EventPage = lazy(() => import("./features/club/EventPage"));
+const FacilitiesPage = lazy(() => import("./features/facilities/FacilitiesPage"));
+const EnquiryPage = lazy(() => import("./features/enquiry/EnquiryPage"));
+const BookingLookupPage = lazy(() => import("./features/booking/BookingLookupPage"));
+const VerifyEmail = lazy(() => import("./features/auth/VerifyEmailPage"));
 
 // Page titles for the account pages. They are kept out of search results (noindex).
 const AUTH_TITLES = {
@@ -57,6 +65,7 @@ const AUTH_TITLES = {
   "/forgot-password": "Forgot password",
   "/verify-otp": "Verify code",
   "/reset-password": "Reset password",
+  "/verify-email": "Verify email",
 };
 
 function AuthSeo() {
@@ -67,7 +76,7 @@ function AuthSeo() {
 
 // Pages only for visitors who are NOT logged in (login, register...).
 // A logged-in customer who opens /login is sent to the homepage instead.
-// Pages only for LOGGED-IN customers (the portal, the payment return page). Others are sent to log in, then back here.
+// Pages only for LOGGED-IN customers (the portal). Booking and paying never need an account. Others are sent to log in, then back here.
 function RequireAuth({ children }) {
   const { isAuthenticated } = useAuth();
   const location = useLocation();
@@ -93,8 +102,19 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/restaurant" element={<Restaurant />} />
+            <Route path="/restaurant/facilities" element={<FacilitiesPage unit="restaurant" />} />
+            <Route path="/hotel/facilities" element={<FacilitiesPage unit="hotel" />} />
+            <Route path="/club/facilities" element={<FacilitiesPage unit="club" />} />
+            <Route path="/restaurant/enquiry" element={<EnquiryPage unit="restaurant" />} />
+            <Route path="/hotel/enquiry" element={<EnquiryPage unit="hotel" />} />
+            <Route path="/club/enquiry" element={<EnquiryPage unit="club" />} />
+            <Route path="/booking-lookup" element={<BookingLookupPage />} />
+            <Route path="/menu" element={<MenuPage />} />
+            <Route path="/menu/:id" element={<MenuItemPage />} />
             <Route path="/hotel" element={<Hotel />} />
+            <Route path="/hotel/rooms/:id" element={<RoomPage />} />
             <Route path="/club" element={<Club />} />
+            <Route path="/club/events/:id" element={<EventPage />} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/gallery" element={<GalleryPage />} />
@@ -124,7 +144,7 @@ export default function App() {
             <Route path="content/:section" element={<AdminContent />} />
           </Route>
           )}
-          <Route path="/payment/callback" element={<RequireAuth><PaymentCallbackPage /></RequireAuth>} />
+          <Route path="/payment/callback" element={<PaymentCallbackPage />} />
           {IS_MOCK && <Route path="/dev/emails" element={<EmailPreviewPage />} />}
             <Route path="/blog" element={<BlogList />} />
             <Route path="/blog/:slug" element={<BlogPost />} />
@@ -172,6 +192,8 @@ export default function App() {
                 </GuestRoute>
               }
             />
+
+            <Route path="/verify-email" element={<VerifyEmail />} />
 
             <Route path="*" element={<NotFound />} />
           </Routes>

@@ -21,10 +21,12 @@ export default function AccountLayout() {
   return (
     <SiteLayout>
       <Seo title="My Account" path="/account" noindex />
-      <PageHeader eyebrow="Your Account" title={`Hello, ${user?.name?.split(" ")[0] ?? ""}`} subtitle="See and manage your restaurant, hotel and club bookings in one place." />
+      <div className="print:hidden">
+        <PageHeader eyebrow="Your Account" title={`Hello, ${user?.name?.split(" ")[0] ?? ""}`} subtitle="See and manage your restaurant, hotel and club bookings in one place." />
+      </div>
       <section className="bg-sand pb-20">
         <div className="container-x">
-          <nav aria-label="Account" className="-mt-6 flex flex-wrap justify-center gap-2">
+          <nav aria-label="Account" className="print:hidden -mt-6 flex flex-wrap justify-center gap-2">
             {TABS.map(({ to, label, icon: Icon, end, badge }) => (
               <NavLink
                 key={to}

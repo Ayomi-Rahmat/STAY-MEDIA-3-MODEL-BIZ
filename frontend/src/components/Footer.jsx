@@ -1,59 +1,35 @@
 import { Link } from "react-router-dom";
-import { FaChevronRight, FaClock, FaEnvelope, FaLocationDot, FaPhone } from "react-icons/fa6";
-import InfoItem from "./InfoItem";
-import { SITE, UNITS } from "../data/site";
+import { FaClock, FaEnvelope, FaLocationDot, FaPhone } from "react-icons/fa6";
+import { SITE } from "../data/site";
 import { SOCIALS } from "../data/socials";
 
-const QUICK_LINKS = [
+// A slim footer: brand + socials | links stacked in two columns | contact details | legal line.
+const LINKS = [
   { label: "Home", to: "/" },
-  ...UNITS.map(({ name, path }) => ({ label: name, to: path })),
-  { label: "About", to: "/about" },
+  { label: "Restaurant", to: "/restaurant" },
+  { label: "Hotel", to: "/hotel" },
+  { label: "Club", to: "/club" },
   { label: "Gallery", to: "/gallery" },
   { label: "Blog", to: "/blog" },
   { label: "FAQs", to: "/faq" },
+  { label: "About", to: "/about" },
   { label: "Contact", to: "/contact" },
-];
-
-// `id` matches a category id in the menu data; clicking filters the menu.
-const MENU_LINKS = [
-  { id: "burgers", label: "Burgers" },
-  { id: "pizza", label: "Pizza" },
-  { id: "chicken", label: "Fried Chicken" },
-  { id: "fastfood", label: "Fast Food" },
-  { id: "wraps", label: "Wraps & Rolls" },
-  { id: "pasta", label: "Pasta" },
-  { id: "desserts", label: "Desserts" },
+  { label: "Find my booking", to: "/booking-lookup" },
 ];
 
 const CURRENT_YEAR = new Date().getFullYear();
-const linkClass = "flex items-center gap-2 text-sm text-gray-400 transition hover:text-white";
 
-function ColumnHeading({ children }) {
-  return (
-    <h3 className="inline-block border-b-2 border-brand pb-1.5 font-semibold text-white">{children}</h3>
-  );
-}
-
-export default function Footer({ onSelectCategory }) {
+export default function Footer() {
   return (
     <footer className="bg-night text-gray-400 print:hidden">
-      <div className="container-x grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.8fr_1.3fr]">
+      <div className="container-x grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr] lg:items-start">
         <div>
-          <p className="font-heading text-3xl font-bold text-white">
-            {SITE.name}
-          </p>
-          <p className="mt-4 max-w-xs text-sm leading-relaxed">
-            One destination for great food, comfortable stays and unforgettable nights. Explore our restaurant, hotel
-            and club, and book online.
-          </p>
-          <ul className="mt-6 flex flex-wrap gap-2.5">
+          <p className="font-heading text-2xl font-bold text-white">{SITE.name}</p>
+          <p className="mt-2 max-w-sm text-sm leading-relaxed">Great food, comfortable stays and unforgettable nights, all in one place.</p>
+          <ul className="mt-4 flex flex-wrap gap-2.5">
             {SOCIALS.map(({ label, icon: Icon, href }) => (
               <li key={label}>
-                <a
-                  href={href}
-                  aria-label={label}
-                  className="grid h-9 w-9 place-items-center rounded-lg bg-white/10 text-sm transition hover:bg-brand hover:text-white"
-                >
+                <a href={href} aria-label={label} className="grid h-9 w-9 place-items-center rounded-lg bg-white/10 text-sm transition hover:bg-brand hover:text-white">
                   <Icon />
                 </a>
               </li>
@@ -61,87 +37,38 @@ export default function Footer({ onSelectCategory }) {
           </ul>
         </div>
 
-        <nav aria-label="Quick links">
-          <ColumnHeading>Quick Links</ColumnHeading>
-          <ul className="mt-6 space-y-3">
-            {QUICK_LINKS.map(({ label, to }) => (
+        <nav aria-label="Footer links">
+          <h2 className="text-sm font-bold uppercase tracking-widest text-white">Quick links</h2>
+          <ul className="mt-4 grid grid-flow-col grid-rows-5 gap-x-8 gap-y-2 text-sm">
+            {LINKS.map(({ label, to }) => (
               <li key={label}>
-                <Link to={to} className={linkClass}>
-                  <FaChevronRight aria-hidden="true" className="text-[10px] text-brand" /> {label}
+                <Link to={to} className="transition hover:text-white">
+                  {label}
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
 
-        {onSelectCategory ? (
-          <nav aria-label="Menu categories">
-            <ColumnHeading>Our Menu</ColumnHeading>
-            <ul className="mt-6 space-y-3">
-              {MENU_LINKS.map(({ id, label }) => (
-                <li key={id}>
-                  <button type="button" onClick={() => onSelectCategory(id)} className={linkClass}>
-                    <FaChevronRight aria-hidden="true" className="text-[10px] text-brand" /> {label}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ) : (
-          <nav aria-label="Legal">
-            <ColumnHeading>Information</ColumnHeading>
-            <ul className="mt-6 space-y-3">
-              {[
-                { label: "Privacy Policy", to: "/privacy" },
-                { label: "Terms & Policies", to: "/terms" },
-                { label: "Log in", to: "/login" },
-                { label: "Create account", to: "/register" },
-              ].map(({ label, to }) => (
-                <li key={label}>
-                  <Link to={to} className={linkClass}>
-                    <FaChevronRight aria-hidden="true" className="text-[10px] text-brand" /> {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        )}
-
         <div>
-          <ColumnHeading>Get In Touch</ColumnHeading>
-          <div className="mt-6 space-y-5">
-            <InfoItem compact icon={FaLocationDot} label="Address">
-              {SITE.fullAddress}
-            </InfoItem>
-            <InfoItem compact icon={FaPhone} label="Phone">
-              {SITE.phone}
-            </InfoItem>
-            <InfoItem compact icon={FaEnvelope} label="Email">
-              {SITE.email}
-            </InfoItem>
-            <InfoItem compact icon={FaClock} label="Restaurant Hours">
-              {SITE.hours}
-            </InfoItem>
-          </div>
+          <h2 className="text-sm font-bold uppercase tracking-widest text-white">Find us</h2>
+          <ul className="mt-4 space-y-2 text-sm">
+            <li className="flex items-start gap-2"><FaLocationDot aria-hidden="true" className="mt-1 shrink-0 text-sky-500" /> {SITE.fullAddress}</li>
+            <li className="flex items-start gap-2"><FaPhone aria-hidden="true" className="mt-1 shrink-0 text-sky-500" /> {SITE.phone}</li>
+            <li className="flex items-start gap-2"><FaEnvelope aria-hidden="true" className="mt-1 shrink-0 text-sky-500" /> {SITE.email}</li>
+            <li className="flex items-start gap-2"><FaClock aria-hidden="true" className="mt-1 shrink-0 text-sky-500" /> {SITE.hours}</li>
+          </ul>
         </div>
       </div>
 
       <div className="border-t border-white/10">
-        <div className="container-x flex flex-col items-center justify-between gap-3 py-6 text-xs sm:flex-row">
+        <div className="container-x flex flex-col items-center justify-between gap-3 py-4 text-xs sm:flex-row">
           <p>
-            &copy; {CURRENT_YEAR} <span className="text-brand">{SITE.name}</span>. All rights reserved.
+            &copy; {CURRENT_YEAR} <span className="text-white">{SITE.name}</span>. All rights reserved.
           </p>
           <ul className="flex gap-6">
-            <li>
-              <Link to="/privacy" className="transition hover:text-white">
-                Privacy Policy
-              </Link>
-            </li>
-            <li>
-              <Link to="/terms" className="transition hover:text-white">
-                Terms
-              </Link>
-            </li>
+            <li><Link to="/privacy" className="transition hover:text-white">Privacy Policy</Link></li>
+            <li><Link to="/terms" className="transition hover:text-white">Terms & Policies</Link></li>
           </ul>
         </div>
       </div>

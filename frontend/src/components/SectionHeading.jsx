@@ -6,7 +6,7 @@ export default function SectionHeading({ eyebrow, title, subtitle, tone = "dark"
 
   return (
     <div className={`mx-auto max-w-2xl text-center ${className}`}>
-      <p className={`font-script text-2xl ${light ? "text-emerald-200" : "text-brand"}`}>{eyebrow}</p>
+      <p className={`font-heading italic text-2xl ${light ? "text-sky-300" : "text-brand"}`}>{eyebrow}</p>
       <h2 className={`mt-1 font-heading text-4xl font-bold sm:text-[2.6rem] ${light ? "text-white" : "text-ink"}`}>
         {title}
       </h2>

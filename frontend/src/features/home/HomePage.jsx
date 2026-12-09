@@ -3,7 +3,7 @@ import Seo from "../../components/Seo";
 import { SITE } from "../../data/site";
 import BrandHero from "./sections/BrandHero";
 import Units from "./sections/Units";
-import OneAccount from "./sections/OneAccount";
+// import OneAccount from "./sections/OneAccount";
 import Reviews from "../../sections/Reviews";
 import Blog from "./sections/Blog";
 import Newsletter from "./sections/Newsletter";
@@ -27,7 +27,7 @@ export default function Home() {
       />
       <BrandHero />
       <Units />
-      <OneAccount />
+      {/* <OneAccount /> */}
       <Reviews />
       <Blog />
       <Newsletter />
