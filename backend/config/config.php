@@ -43,3 +43,44 @@ define(
   'STAY_MEDIA_API_SECRET',
   'stay-media-local-api-2026-secret'
 );
+
+/*
+|--------------------------------------------------------------------------
+| Mailpit
+|--------------------------------------------------------------------------
+*/
+
+define(
+  'MAIL_HOST',
+  'localhost'
+);
+
+define(
+  'MAIL_PORT',
+  1025
+);
+
+define(
+  'MAIL_USERNAME',
+  ''
+);
+
+define(
+  'MAIL_PASSWORD',
+  ''
+);
+
+define(
+  'MAIL_ENCRYPTION',
+  ''
+);
+
+define(
+  'MAIL_FROM_ADDRESS',
+  'no-reply@staymedia.local'
+);
+
+define(
+  'MAIL_FROM_NAME',
+  'STAY MEDIA'
+);

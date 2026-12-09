@@ -23,6 +23,7 @@ function user_find_by_email(PDO $pdo, string $email): ?array
             role,
             email_verified_at,
             status,
+            session_version,
             last_login_at,
             created_at,
             updated_at
@@ -56,6 +57,7 @@ function user_find_by_id(PDO $pdo, int $user_id): ?array
             role,
             email_verified_at,
             status,
+            session_version,
             last_login_at,
             created_at,
             updated_at
@@ -353,6 +355,7 @@ function user_update_profile(
 |--------------------------------------------------------------------------
 */
 
+
 function user_update_password(
   PDO $pdo,
   int $user_id,
@@ -372,7 +375,9 @@ function user_update_password(
 
   $stmt = $pdo->prepare("
         UPDATE users
-        SET password = ?
+        SET
+            password = ?,
+            session_version = session_version + 1
         WHERE id = ?
     ");
 
@@ -380,4 +385,90 @@ function user_update_password(
     $password_hash,
     $user_id
   ]);
+}
+
+
+function create_password_reset_token(
+  PDO $pdo,
+  int $user_id
+): string {
+
+  // Invalidate previous reset tokens.
+  $delete = $pdo->prepare("
+        DELETE FROM password_reset_tokens
+        WHERE user_id = ?
+    ");
+
+  $delete->execute([$user_id]);
+
+  // Generate a secure random token.
+  $token = bin2hex(random_bytes(32));
+
+  // Store only its SHA-256 hash.
+  $token_hash = hash('sha256', $token);
+
+  // Reset link expires after one hour.
+  $expires_at = date(
+    'Y-m-d H:i:s',
+    time() + (60 * 60)
+  );
+
+  $stmt = $pdo->prepare("
+        INSERT INTO password_reset_tokens
+            (
+                user_id,
+                token_hash,
+                expires_at
+            )
+        VALUES
+            (?, ?, ?)
+    ");
+
+  $stmt->execute([
+    $user_id,
+    $token_hash,
+    $expires_at
+  ]);
+
+  return $token;
+}
+
+
+function delete_password_reset_tokens(
+  PDO $pdo,
+  int $user_id
+): void {
+
+  $stmt = $pdo->prepare("
+        DELETE FROM password_reset_tokens
+        WHERE user_id = ?
+    ");
+
+  $stmt->execute([$user_id]);
+}
+
+
+function find_password_reset_token(
+  PDO $pdo,
+  string $token
+): ?array {
+
+  $token_hash = hash('sha256', $token);
+
+  $stmt = $pdo->prepare("
+        SELECT
+            id,
+            user_id,
+            expires_at,
+            used_at
+        FROM password_reset_tokens
+        WHERE token_hash = ?
+        LIMIT 1
+    ");
+
+  $stmt->execute([$token_hash]);
+
+  $reset = $stmt->fetch();
+
+  return $reset ?: null;
 }
