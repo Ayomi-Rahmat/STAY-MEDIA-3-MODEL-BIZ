@@ -1,0 +1,105 @@
+# =========================================================
+# WordPress .gitignore
+# Adjust the "Plugins & Themes" section based on whether
+# you version plugins/themes or only custom ones.
+# =========================================================
+
+# ---------- WordPress core (ignore if versioning only theme/plugin) ----------
+/wp-admin/
+/wp-includes/
+/wp-*.php
+!/wp-config-sample.php
+/index.php
+/license.txt
+/readme.html
+/xmlrpc.php
+/wp-trackback.php
+/wp-signup.php
+/wp-activate.php
+/wp-blog-header.php
+/wp-comments-post.php
+/wp-cron.php
+/wp-load.php
+/wp-login.php
+/wp-mail.php
+/wp-settings.php
+/wp-sitemap.xml
+/wp-sitemap-users.xml
+/wp-sitemap-posts-*.xml
+
+# ---------- Configuration & secrets ----------
+wp-config.php
+wp-config-local.php
+wp-config-*.php
+!.wp-config-sample.php
+.env
+.env.*
+*.pem
+*.key
+
+# ---------- User content / runtime (never version these) ----------
+/wp-content/uploads/
+/wp-content/upgrade/
+/wp-content/upgrade-temp-backup/
+/wp-content/cache/
+/wp-content/backups/
+/wp-content/backup-db/
+/wp-content/blogs.dir/
+/wp-content/database/
+/wp-content/advanced-cache.php
+/wp-content/object-cache.php
+/wp-content/wp-cache-config.php
+/wp-content/wp-cache/
+/wp-content/debug.log
+/wp-content/ai1wm-backups/
+/wp-content/updraft/
+/wp-content/wpvividbackups/
+/wp-content/et-cache/
+/wp-content/litespeed/
+/wp-content/wp-rocket-config/
+/wp-content/wp-rocket-cache/
+
+# ---------- Plugins & Themes ----------
+# If you version the WHOLE wp-content, comment the first block.
+# If you ONLY version custom plugins/themes, uncomment it.
+# /wp-content/plugins/*
+# /wp-content/themes/*
+# !/wp-content/plugins/your-custom-plugin/
+# !/wp-content/themes/your-custom-theme/
+
+# Always ignore default bundled plugins/themes
+/wp-content/plugins/akismet/
+/wp-content/plugins/hello.php
+/wp-content/themes/twenty*/
+
+# ---------- Logs & temp files ----------
+*.log
+*.tmp
+*.temp
+*.bak
+*.orig
+*.rej
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------- Node / build tooling (if a theme uses it) ----------
+node_modules/
+.npm/
+.npmrc
+/dist/
+/build/
+/.parcel-cache/
+/.sass-cache/
+/.vscode/
+/.idea/
+*.sublime-project
+*.sublime-workspace
+
+# ---------- Composer ----------
+/vendor/
+# Keep composer.lock for apps; ignore only for libraries:
+# composer.lock
