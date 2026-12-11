@@ -1,0 +1,9 @@
+# Prevent directory listing
+
+Options -Indexes
+
+# Prevent PHP and other executable scripts from running
+
+<FilesMatch "\.(php[0-9]?|phtml|phar)$">
+Require all denied
+</FilesMatch>

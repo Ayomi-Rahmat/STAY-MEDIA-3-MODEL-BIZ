@@ -1,3 +1,10 @@
 /config/conn.php
 .env
 /vendor/
+.jpg
+.png
+.jpeg
+uploads/*
+!uploads/.htaccess
+!uploads/menu-items/
+!uploads/menu-items/.htaccess
